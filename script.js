@@ -1275,20 +1275,40 @@ function saveMemoriesData(data, shouldPushToCloud = true, isOverride = false, im
 
 // 雲端拉取同步：收到 429/503 時退避 5 分鐘
 let _syncBackoffUntil = 0;
+const ADMIN_LETTER_DRAFT_KEY = "youquan_admin_letter_draft";
+
+function isAdminEditingList() {
+    const listEl = document.getElementById("admin-saved-list");
+    if (!listEl) return false;
+    const activeEl = document.activeElement;
+    if (activeEl && activeEl.closest && activeEl.closest("#admin-saved-list") && (activeEl.tagName === "TEXTAREA" || activeEl.tagName === "INPUT")) {
+        return true;
+    }
+    const textareas = listEl.querySelectorAll("textarea");
+    for (const ta of textareas) {
+        if (ta.value !== ta.defaultValue) return true;
+    }
+    return false;
+}
+
+function insertItemBeforeRoomConfig(list, item) {
+    const cfgIdx = list.findIndex(c => c && c.type === "room_config");
+    if (cfgIdx !== -1) {
+        list.splice(cfgIdx, 0, item);
+        return cfgIdx;
+    }
+    list.push(item);
+    return list.length - 1;
+}
 
 async function syncMemoriesFromCloud(isManual = false, silent = false) {
     if (!CLOUD_SYNC_ENDPOINT) return;
     const forceFetch = isManual || silent;
     // 退避期間靜默跳過（強制同步不受影響）
     if (!forceFetch && Date.now() < _syncBackoffUntil) return;
-    // 本機剛儲存後 12 秒內，或管理員正在輸入文字時，跳過背景自動輪詢以免覆蓋編輯中內容
+    // 本機剛儲存後 12 秒內，或管理員正在輸入/有未儲存文字時，跳過背景自動輪詢以免覆蓋編輯中內容
     if (!forceFetch && Date.now() - _lastLocalSaveAt < 12000) return;
-    if (!forceFetch) {
-        const activeEl = document.activeElement;
-        if (activeEl && activeEl.closest && activeEl.closest("#admin-saved-list") && (activeEl.tagName === "TEXTAREA" || activeEl.tagName === "INPUT")) {
-            return;
-        }
-    }
+    if (!forceFetch && isAdminEditingList()) return;
 
     try {
         const res = await fetch(CLOUD_SYNC_ENDPOINT + "?_action=get_memories&t=" + Date.now(), { cache: "no-store" });
@@ -1310,6 +1330,9 @@ async function syncMemoriesFromCloud(isManual = false, silent = false) {
         if (res.ok) {
             const cloudData = await res.json();
             if (cloudData && typeof cloudData === "object" && Object.keys(cloudData).length > 0) {
+                // fetch 等待期間管理員可能開始打字了，再次檢查避免洗掉剛打一半的內容
+                if (!forceFetch && isAdminEditingList()) return;
+
                 const localData = getMemoriesData();
                 const originalLocalDataStr = JSON.stringify(localData);
 
@@ -1904,6 +1927,15 @@ function openYouquanAdminModal() {
         if (keyInput) keyInput.value = activeSecretKey;
     }
 
+    // 還原頂部寫信框尚未送出的草稿
+    const letterInput = document.getElementById("admin-letter-input");
+    if (letterInput && !letterInput.value) {
+        try {
+            const savedDraft = localStorage.getItem(ADMIN_LETTER_DRAFT_KEY);
+            if (savedDraft) letterInput.value = savedDraft;
+        } catch (_) {}
+    }
+
     renderAdminSavedList();
     checkGasDriveSupport();
 }
@@ -1913,9 +1945,22 @@ function closeYouquanAdminModal() {
     if (modal) modal.classList.add("hidden");
 }
 
-function renderAdminSavedList(filterQuery = "") {
+function renderAdminSavedList(filterQuery = "", clearedRoomKey = null) {
     const listEl = document.getElementById("admin-saved-list");
     if (!listEl) return;
+
+    // 重繪前先暫存畫面上所有尚未儲存的輸入框文字（略過剛儲存/剛重排的房間）
+    const dirtyTextareas = new Map();
+    const ecmPrefix = clearedRoomKey ? `ecm-${clearedRoomKey}-` : null;
+    const replyPrefix = clearedRoomKey ? `reply-${clearedRoomKey}-` : null;
+    listEl.querySelectorAll("textarea[id]").forEach(ta => {
+        if (!ta.id) return;
+        if (ecmPrefix && (ta.id.startsWith(ecmPrefix) || ta.id.startsWith(replyPrefix))) return;
+        if (ta.value !== ta.defaultValue) {
+            dirtyTextareas.set(ta.id, ta.value);
+        }
+    });
+
     const allData = getMemoriesData();
 
     // 自動清理舊有的預設範例卡片（略過系統全域設定 key）
@@ -2114,6 +2159,13 @@ function renderAdminSavedList(filterQuery = "") {
     }
 
     listEl.innerHTML += hiddenHtml;
+
+    if (dirtyTextareas.size > 0) {
+        dirtyTextareas.forEach((val, id) => {
+            const ta = document.getElementById(id);
+            if (ta) ta.value = val;
+        });
+    }
 }
 
 const IMGBB_API_KEY = "a4da89e76d7727a739381bee17721baa";
@@ -2219,6 +2271,7 @@ window.addPhotosToRoomKey = async function(key, inputEl) {
 
     const allData = getMemoriesData();
     if (!allData[key]) allData[key] = [];
+    syncVisibleRoomInputsIntoData(allData, key);
 
     let cloudUploadedCount = 0;
     let failedCount = 0;
@@ -2240,7 +2293,7 @@ window.addPhotosToRoomKey = async function(key, inputEl) {
 
         const uploaded = await uploadImageToCloud(compressed, key);
         if (uploaded && uploaded.url) {
-            allData[key].push({ img: uploaded.url, text: "" });
+            insertItemBeforeRoomConfig(allData[key], { img: uploaded.url, text: "" });
             cloudUploadedCount++;
         } else {
             failedCount++;
@@ -2264,7 +2317,8 @@ window.addPhotosToRoomKey = async function(key, inputEl) {
     } else {
         alert(`❌ 這 ${failedCount} 張照片全都上傳失敗，請檢查網路或確認 GAS 部署狀態後重試！`);
     }
-    renderAdminSavedList();
+    const searchInput = document.getElementById("admin-search-input");
+    renderAdminSavedList(searchInput ? searchInput.value.trim() : "", key);
 };
 
 function syncVisibleRoomInputsIntoData(allData, key) {
@@ -2413,7 +2467,8 @@ window.saveAllCardsForKey = function(key) {
     saveMemoriesData(allData);
     alert(`✨ 已成功儲存「${key}」房號的所有變更！已自動同步至雲端 ☁️`);
     showToast(`✨ 成功儲存「${key}」房號的所有變更！`);
-    renderAdminSavedList();
+    const searchInput = document.getElementById("admin-search-input");
+    renderAdminSavedList(searchInput ? searchInput.value.trim() : "", key);
 };
 
 window.addLetterToRoomKey = function(key) {
@@ -2424,23 +2479,15 @@ window.addLetterToRoomKey = function(key) {
     if (!allData[resolvedKey]) allData[resolvedKey] = [];
 
     // 先保留該房間目前畫面上尚未儲存的輸入框文字，避免重繪遺失
-    allData[resolvedKey].forEach((card, idx) => {
-        const txtEl = document.getElementById(`ecm-${resolvedKey}-${idx}`);
-        if (txtEl) card.text = txtEl.value;
-        if (card.type === "letter") {
-            const replyEl = document.getElementById(`reply-${resolvedKey}-${idx}`);
-            if (replyEl) card.reply = replyEl.value;
-        }
-    });
+    syncVisibleRoomInputsIntoData(allData, resolvedKey);
 
     const existingCount = allData[resolvedKey].filter(c => c.type === "letter").length;
-    const newIdx = allData[resolvedKey].length;
-    allData[resolvedKey].push(createLetterItem(""));
+    const newIdx = insertItemBeforeRoomConfig(allData[resolvedKey], createLetterItem(""));
     saveMemoriesData(allData);
 
     const searchInput = document.getElementById("admin-search-input");
     const currentFilter = searchInput ? searchInput.value.trim() : "";
-    renderAdminSavedList(currentFilter);
+    renderAdminSavedList(currentFilter, resolvedKey);
 
     // 確保該房間維持展開，並直接捲動＋聚焦到新信件輸入框
     const newTextarea = document.getElementById(`ecm-${resolvedKey}-${newIdx}`);
@@ -2467,6 +2514,7 @@ window.setRoomLayout = function(key, layout) {
     if (!ROOM_LAYOUT_LABELS[layout]) return;
     const allData = getMemoriesData();
     if (!allData[key]) return;
+    syncVisibleRoomInputsIntoData(allData, key);
 
     const existingCfg = allData[key].find(item => item && item.type === "room_config");
     if (existingCfg) {
@@ -2477,7 +2525,7 @@ window.setRoomLayout = function(key, layout) {
 
     saveMemoriesData(allData, true, false);
     const searchInput = document.getElementById("admin-search-input");
-    renderAdminSavedList(searchInput ? searchInput.value.trim() : "");
+    renderAdminSavedList(searchInput ? searchInput.value.trim() : "", key);
     showToast(`🖼️ 「${key}」已切換為「${ROOM_LAYOUT_LABELS[layout]}」並同步雲端！`);
 };
 
@@ -2507,12 +2555,13 @@ window.moveCardItem = function(key, index, direction) {
         targetIdx += direction;
     }
     if (targetIdx < 0 || targetIdx >= allData[key].length) return;
+    syncVisibleRoomInputsIntoData(allData, key);
     const temp = allData[key][index];
     allData[key][index] = allData[key][targetIdx];
     allData[key][targetIdx] = temp;
     saveMemoriesData(allData);
     const searchInput = document.getElementById("admin-search-input");
-    renderAdminSavedList(searchInput ? searchInput.value.trim() : "");
+    renderAdminSavedList(searchInput ? searchInput.value.trim() : "", key);
 };
 
 window.toggleAllRoomDetails = function(openState) {
@@ -2539,6 +2588,7 @@ window.deleteCardItem = function(key, index) {
     if (!confirm(`確定刪除第 ${index + 1} 張照片？`)) return;
     const allData = getMemoriesData();
     if (!allData[key]) return;
+    syncVisibleRoomInputsIntoData(allData, key);
     allData[key].splice(index, 1);
     if (allData[key].length === 0) {
         delete allData[key];
@@ -2548,7 +2598,8 @@ window.deleteCardItem = function(key, index) {
         // 如果只是刪除單張照片，用 save_memories 即可，避免覆蓋掉其他設備救回來的房間
         saveMemoriesData(allData, true, false);
     }
-    renderAdminSavedList();
+    const searchInput = document.getElementById("admin-search-input");
+    renderAdminSavedList(searchInput ? searchInput.value.trim() : "", key);
 };
 
 window.deleteAdminKey = function(key) {
@@ -2711,8 +2762,9 @@ function saveAdminMemory() {
     
     // 如果有寫信，存入新的信件物件（支援同房號多封信）
     if (letterMsg) {
-        allData[key].push(createLetterItem(letterMsg));
+        insertItemBeforeRoomConfig(allData[key], createLetterItem(letterMsg));
         if (letterInput) letterInput.value = "";
+        try { localStorage.removeItem(ADMIN_LETTER_DRAFT_KEY); } catch (_) {}
     }
 
     if (uploadedBase64Images.length > 0) {
@@ -2856,6 +2908,17 @@ document.addEventListener('DOMContentLoaded', () => {
     if (adminSearchInput) {
         adminSearchInput.addEventListener("input", (e) => {
             renderAdminSavedList(e.target.value.trim());
+        });
+    }
+
+    // 頂部寫信框草稿自動暫存
+    const adminLetterInput = document.getElementById("admin-letter-input");
+    if (adminLetterInput) {
+        adminLetterInput.addEventListener("input", (e) => {
+            try {
+                if (e.target.value) localStorage.setItem(ADMIN_LETTER_DRAFT_KEY, e.target.value);
+                else localStorage.removeItem(ADMIN_LETTER_DRAFT_KEY);
+            } catch (_) {}
         });
     }
 
