@@ -1274,16 +1274,17 @@ function saveMemoriesData(data, shouldPushToCloud = true, isOverride = false, im
     return true;
 }
 
-// 雲端拉取同步：收到 429/503 時退遯 5 分鐘
+// 雲端拉取同步：收到 429/503 時退避 5 分鐘
 let _syncBackoffUntil = 0;
 
-async function syncMemoriesFromCloud(isManual = false) {
+async function syncMemoriesFromCloud(isManual = false, silent = false) {
     if (!CLOUD_SYNC_ENDPOINT) return;
-    // 退遯期間靜默跳過（手動同步不受影響）
-    if (!isManual && Date.now() < _syncBackoffUntil) return;
+    const forceFetch = isManual || silent;
+    // 退避期間靜默跳過（強制同步不受影響）
+    if (!forceFetch && Date.now() < _syncBackoffUntil) return;
     // 本機剛儲存後 12 秒內，或管理員正在輸入文字時，跳過背景自動輪詢以免覆蓋編輯中內容
-    if (!isManual && Date.now() - _lastLocalSaveAt < 12000) return;
-    if (!isManual) {
+    if (!forceFetch && Date.now() - _lastLocalSaveAt < 12000) return;
+    if (!forceFetch) {
         const activeEl = document.activeElement;
         if (activeEl && activeEl.closest && activeEl.closest("#admin-saved-list") && (activeEl.tagName === "TEXTAREA" || activeEl.tagName === "INPUT")) {
             return;
@@ -1296,14 +1297,14 @@ async function syncMemoriesFromCloud(isManual = false) {
         if (res.status === 429 || res.status === 503) {
             _syncBackoffUntil = Date.now() + 5 * 60 * 1000;
             console.warn("雲端被限流 (" + res.status + ")，5 分鐘後重試");
-            if (isManual) showToast("⚠️ 雲端暫時限流，請稍後再試");
+            if (isManual && !silent) showToast("⚠️ 雲端暫時限流，請稍後再試");
             return;
         }
         // GAS 用 GET 則回傳 HTML error page，這裡處理不存在的情況
         if (res.status === 404 || res.status === 400) {
             _syncBackoffUntil = Date.now() + 60 * 60 * 1000;
             console.warn("雲端端點異常 (" + res.status + ")，請檢查 GAS 部署狀態");
-            if (isManual) showToast("⚠️ 雲端連線異常，請檢查 GAS 是否已重新部署");
+            if (isManual && !silent) showToast("⚠️ 雲端連線異常，請檢查 GAS 是否已重新部署");
             return;
         }
 
@@ -1330,17 +1331,17 @@ async function syncMemoriesFromCloud(isManual = false) {
                     saveMemoriesData(merged, false);
                     if (typeof renderAdminSavedList === "function") renderAdminSavedList();
                 }
-                if (isManual) {
+                if (isManual && !silent) {
                     renderAdminSavedList();
                     showToast("✨ 已成功與雲端照片同步！");
                 }
-            } else if (isManual) {
+            } else if (isManual && !silent) {
                 showToast("雲端目前尚無備份照片");
             }
         }
     } catch (e) {
         console.info("雲端記憶同步跳過", e);
-        if (isManual) showToast("雲端同步連線失敗，請檢查網路");
+        if (isManual && !silent) showToast("雲端同步連線失敗，請檢查網路");
     }
 }
 
@@ -1499,8 +1500,8 @@ async function openSecretPanScreen(key, fromAdmin = false) {
         return;
     }
     
-    // 進入時自動先從雲端拉取最新照片
-    await syncMemoriesFromCloud();
+    // 進入時強制從雲端拉取最新照片（靜默同步，不跳後台提示）
+    await syncMemoriesFromCloud(true, true);
 
     const allData = getMemoriesData();
     const rawRoomCards = allData[activeSecretKey] || [];
@@ -1639,7 +1640,7 @@ async function openSecretPanScreen(key, fromAdmin = false) {
                      style="--rot: ${rot}deg; ${posStyle}">
                     <div class="polaroid-tape"></div>
                     <div class="polaroid-img-wrap">
-                        <img src="${sanitizeUrl(item.img)}" alt="memory" loading="lazy" />
+                        <img src="${sanitizeUrl(item.img)}" data-orig-src="${sanitizeUrl(item.img)}" referrerpolicy="no-referrer" onerror="handleMemoryImgError(this)" alt="memory" loading="lazy" />
                     </div>
                     ${item.text ? `<div class="polaroid-note">${escapeHtml(item.text)}</div>` : ""}
                 </div>
@@ -1695,6 +1696,75 @@ async function openSecretPanScreen(key, fromAdmin = false) {
     }
 }
 
+const _gasImageCache = new Map();
+
+function extractGoogleDriveFileId(url) {
+    const str = String(url || "");
+    const patterns = [
+        /lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/,
+        /drive\.google\.com\/thumbnail\?(?:[^#]*&)?id=([a-zA-Z0-9_-]+)/,
+        /drive\.google\.com\/uc\?(?:[^#]*&)?id=([a-zA-Z0-9_-]+)/,
+        /drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/,
+        /^gas_image:([a-zA-Z0-9_-]+)/
+    ];
+    for (const re of patterns) {
+        const m = str.match(re);
+        if (m && m[1]) return m[1];
+    }
+    return null;
+}
+
+window.handleMemoryImgError = async function(imgEl) {
+    if (!imgEl || imgEl.dataset.loadFailed === "1") return;
+    const origSrc = imgEl.dataset.origSrc || imgEl.getAttribute("src") || "";
+    if (!origSrc || origSrc.startsWith("data:")) return;
+
+    const step = Number(imgEl.dataset.fallbackStep || "0");
+    const fileId = extractGoogleDriveFileId(origSrc);
+
+    if (fileId) {
+        if (step === 0) {
+            imgEl.dataset.fallbackStep = "1";
+            imgEl.referrerPolicy = "no-referrer";
+            imgEl.src = `https://drive.google.com/thumbnail?id=${encodeURIComponent(fileId)}&sz=w1400`;
+            return;
+        }
+        if (step === 1 && CLOUD_SYNC_ENDPOINT) {
+            imgEl.dataset.fallbackStep = "2";
+            const cached = _gasImageCache.get(fileId);
+            if (cached) {
+                imgEl.src = cached;
+                return;
+            }
+            try {
+                const res = await fetch(`${CLOUD_SYNC_ENDPOINT}?_action=get_image&id=${encodeURIComponent(fileId)}`, { cache: "force-cache" });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.status === "success" && data.dataUrl) {
+                        _gasImageCache.set(fileId, data.dataUrl);
+                        imgEl.src = data.dataUrl;
+                        return;
+                    }
+                }
+            } catch (err) {
+                console.warn("GAS 圖片備援讀取失敗:", err);
+            }
+        }
+    } else if (step < 2) {
+        imgEl.dataset.fallbackStep = String(step + 1);
+        const sep = origSrc.includes("?") ? "&" : "?";
+        setTimeout(() => {
+            if (imgEl.dataset.loadFailed === "1") return;
+            imgEl.referrerPolicy = "no-referrer";
+            imgEl.src = `${origSrc}${sep}retry=${step + 1}&t=${Date.now()}`;
+        }, 1500 * (step + 1));
+        return;
+    }
+
+    imgEl.dataset.loadFailed = "1";
+    imgEl.alt = "照片載入失敗，點擊重試";
+};
+
 // 點擊拍立得卡片：移至最上層並開啟放大瀏覽
 window.bringPolaroidToFront = function(card) {
     const allCards = document.querySelectorAll(".polaroid-card");
@@ -1710,20 +1780,26 @@ window.bringPolaroidToFront = function(card) {
     // 擷取相片與留言，開啟放大檢視 Modal
     const imgEl = card.querySelector("img");
     const noteEl = card.querySelector(".polaroid-note");
-    const imgSrc = imgEl ? imgEl.src : "";
+    const imgSrc = imgEl ? (imgEl.currentSrc || imgEl.src) : "";
+    const origSrc = imgEl ? (imgEl.dataset.origSrc || imgSrc) : "";
     const noteText = noteEl ? noteEl.textContent.trim() : "";
 
     if (imgSrc) {
-        openPhotoLightbox(imgSrc, noteText);
+        openPhotoLightbox(imgSrc, noteText, origSrc);
     }
 };
 
-function openPhotoLightbox(imgSrc, noteText) {
+function openPhotoLightbox(imgSrc, noteText, origSrc = "") {
     const modal = document.getElementById("photo-lightbox-modal");
     const imgEl = document.getElementById("lightbox-img");
     const noteEl = document.getElementById("lightbox-note");
     if (!modal || !imgEl || !noteEl) return;
 
+    imgEl.referrerPolicy = "no-referrer";
+    imgEl.dataset.fallbackStep = "0";
+    delete imgEl.dataset.loadFailed;
+    imgEl.dataset.origSrc = origSrc || imgSrc;
+    imgEl.onerror = function() { window.handleMemoryImgError(this); };
     imgEl.src = imgSrc;
     if (noteText) {
         noteEl.textContent = noteText;
@@ -1830,6 +1906,7 @@ function openYouquanAdminModal() {
     }
 
     renderAdminSavedList();
+    checkGasDriveSupport();
 }
 
 function closeYouquanAdminModal() {
@@ -1944,7 +2021,7 @@ function renderAdminSavedList(filterQuery = "") {
                 const safeTxt = (card.text || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
                 return `
                     <div class="edit-card-item">
-                        <img src="${imgSrc}" alt="card ${idx + 1}" />
+                        <img src="${imgSrc}" data-orig-src="${imgSrc}" referrerpolicy="no-referrer" onerror="handleMemoryImgError(this)" alt="card ${idx + 1}" />
                         <div class="edit-card-controls">
                             <textarea
                                 id="ecm-${k}-${idx}"
@@ -2036,6 +2113,32 @@ function renderAdminSavedList(filterQuery = "") {
 }
 
 const IMGBB_API_KEY = "a4da89e76d7727a739381bee17721baa";
+let _gasDriveSupported = null;
+
+async function checkGasDriveSupport(force = false) {
+    if (!CLOUD_SYNC_ENDPOINT) {
+        _gasDriveSupported = false;
+        return false;
+    }
+    if (!force && _gasDriveSupported !== null) {
+        return _gasDriveSupported;
+    }
+    try {
+        const res = await fetch(`${CLOUD_SYNC_ENDPOINT}?_action=version&t=${Date.now()}`, { cache: "no-store" });
+        const text = await res.text();
+        const parsed = JSON.parse(text);
+        _gasDriveSupported = Boolean(parsed && Array.isArray(parsed.features) && parsed.features.includes("upload_image"));
+    } catch (_) {
+        _gasDriveSupported = false;
+    }
+    const statusEl = document.getElementById("admin-cloud-status-text");
+    if (statusEl) {
+        statusEl.textContent = _gasDriveSupported
+            ? "☁️ 雲端同步＋Google 雲端硬碟圖床已啟用"
+            : "☁️ 雲端同步中（待更新 GAS 後自動啟用 Google 雲端硬碟圖床）";
+    }
+    return _gasDriveSupported;
+}
 
 async function uploadImageToImgBB(compressedDataUrl) {
     const base64Data = String(compressedDataUrl || "").split(",")[1];
@@ -2058,6 +2161,48 @@ async function uploadImageToImgBB(compressedDataUrl) {
     return null;
 }
 
+async function uploadImageToCloud(compressedDataUrl, roomHint = "") {
+    const base64Data = String(compressedDataUrl || "").split(",")[1];
+    if (!base64Data) return null;
+
+    const driveReady = await checkGasDriveSupport();
+    if (driveReady && CLOUD_SYNC_ENDPOINT) {
+        const safeRoom = String(roomHint || "room").replace(/[^a-zA-Z0-9_-]/g, "") || "room";
+        const filename = `${safeRoom}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}.jpg`;
+        for (let attempt = 0; attempt < 2; attempt++) {
+            try {
+                const res = await fetch(CLOUD_SYNC_ENDPOINT, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        _action: "upload_image",
+                        imageBase64: base64Data,
+                        mimeType: "image/jpeg",
+                        filename
+                    })
+                });
+                if (res.ok) {
+                    const result = await res.json();
+                    if (result && result.status === "success" && result.url) {
+                        return { url: result.url, provider: "gdrive" };
+                    }
+                    console.error("GAS 雲端硬碟上傳失敗:", result);
+                    break;
+                }
+            } catch (err) {
+                console.warn("GAS 上傳網路異常:", err);
+            }
+        }
+        return null;
+    }
+
+    const imgbbUrl = await uploadImageToImgBB(compressedDataUrl);
+    if (imgbbUrl) {
+        return { url: imgbbUrl, provider: "imgbb" };
+    }
+    return null;
+}
+
 window.addPhotosToRoomKey = async function(key, inputEl) {
     const files = Array.from(inputEl.files);
     if (!files.length) return;
@@ -2071,33 +2216,31 @@ window.addPhotosToRoomKey = async function(key, inputEl) {
     const allData = getMemoriesData();
     if (!allData[key]) allData[key] = [];
 
-    let successCount = 0;
     let cloudUploadedCount = 0;
+    let failedCount = 0;
 
     for (let i = 0; i < files.length; i++) {
         const file = files[i];
         if (progressEl) {
-            progressEl.textContent = `⏳ 正在上傳第 ${i + 1} / ${files.length} 張照片至圖床...`;
+            progressEl.textContent = `⏳ 正在上傳第 ${i + 1} / ${files.length} 張照片...`;
         }
 
         const compressed = await new Promise((resolve) => {
             const reader = new FileReader();
             reader.onload = async (e) => {
-                const img = await compressImage(e.target.result, 1200, 0.85);
+                const img = await compressImage(e.target.result, 1200, 0.82);
                 resolve(img);
             };
             reader.readAsDataURL(file);
         });
 
-        // 統一改用 ImgBB 圖床取得公開網址，確保雲端同步與玩家手機端都能正常顯示
-        const uploadedUrl = await uploadImageToImgBB(compressed);
-        let photoUrl = uploadedUrl || compressed;
-        if (uploadedUrl) {
+        const uploaded = await uploadImageToCloud(compressed, key);
+        if (uploaded && uploaded.url) {
+            allData[key].push({ img: uploaded.url, text: "" });
             cloudUploadedCount++;
+        } else {
+            failedCount++;
         }
-
-        allData[key].push({ img: photoUrl, text: "" });
-        successCount++;
     }
 
     if (inputEl) inputEl.value = "";
@@ -2106,11 +2249,16 @@ window.addPhotosToRoomKey = async function(key, inputEl) {
         progressEl.textContent = "";
     }
 
-    saveMemoriesData(allData);
-    if (cloudUploadedCount === successCount) {
-        showToast(`✨ 成功上傳並新增 ${successCount} 張照片至「${key}」，已同步至雲端！`);
+    if (cloudUploadedCount > 0) {
+        saveMemoriesData(allData);
+    }
+
+    if (failedCount === 0 && cloudUploadedCount > 0) {
+        showToast(`✨ 成功上傳並新增 ${cloudUploadedCount} 張照片至「${key}」，已同步至雲端！`);
+    } else if (cloudUploadedCount > 0) {
+        alert(`⚠️ 成功上傳 ${cloudUploadedCount} 張照片，另有 ${failedCount} 張上傳失敗（未寫入房間），請重新選取失敗的照片再試一次。`);
     } else {
-        alert(`⚠️ 已新增 ${successCount} 張照片，但有 ${successCount - cloudUploadedCount} 張圖床上傳失敗（僅存於本機，其他裝置可能看不到），建議稍後重新上傳。`);
+        alert(`❌ 這 ${failedCount} 張照片全都上傳失敗，請檢查網路或確認 GAS 部署狀態後重試！`);
     }
     renderAdminSavedList();
 };
@@ -2326,9 +2474,9 @@ window.recoverAllHistoryPhotos = async function() {
         if (btn) btn.textContent = `⏳ 補傳中 ${i + 1}/${targets.length}...`;
         showToast(`⏳ 正在補傳第 ${i + 1} / ${targets.length} 張照片（房號：${key}）...`);
 
-        const uploadedUrl = await uploadImageToImgBB(item.img);
-        if (uploadedUrl) {
-            allData[key][idx].img = uploadedUrl;
+        const uploaded = await uploadImageToCloud(item.img, key);
+        if (uploaded && uploaded.url) {
+            allData[key][idx].img = uploaded.url;
             successCount++;
         } else {
             failedCount++;
@@ -2386,10 +2534,9 @@ function handleAdminPhotoUpload(e) {
         `).join("");
     }
 
-    // 你的專屬 ImgBB API Key
-    const IMGBB_API_KEY = "a4da89e76d7727a739381bee17721baa";
+    const keyHint = (document.getElementById("admin-key-input")?.value || "").trim().toLowerCase();
 
-    // 並行處理每張圖：上傳 ImgBB 取得短網址
+    // 並行處理每張圖：上傳至雲端圖床取得網址
     files.forEach((file, idx) => {
         const reader = new FileReader();
         reader.onload = async function(evt) {
@@ -2397,41 +2544,24 @@ function handleAdminPhotoUpload(e) {
             const badgeEl = document.getElementById(`photo-badge-${idx}`);
 
             // 1. 輕度壓縮 (限制最大邊長 1200px，保持高畫質)
-            const compressedDataUrl = await compressImage(evt.target.result, 1200, 0.85);
+            const compressedDataUrl = await compressImage(evt.target.result, 1200, 0.82);
             if (thumbEl) thumbEl.innerHTML = `<img src="${compressedDataUrl}" style="width:80px;height:80px;object-fit:cover;border-radius:4px;" />`;
 
-            // 提取純 base64 字串
-            const base64Data = compressedDataUrl.split(',')[1];
+            if (badgeEl) { badgeEl.textContent = "☁️ 上傳中..."; badgeEl.style.background = "rgba(30,100,200,0.85)"; }
 
-            if (badgeEl) { badgeEl.textContent = "☁️ 上傳圖床中..."; badgeEl.style.background = "rgba(30,100,200,0.85)"; }
-            
-            try {
-                // 準備上傳資料
-                const formData = new FormData();
-                formData.append("image", base64Data);
-
-                // 2. 呼叫 ImgBB API
-                const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
-                    method: "POST",
-                    body: formData
-                });
-                
-                const result = await res.json();
-
-                if (result && result.success && result.data && result.data.url) {
-                    // 成功！取得網址
-                    uploadedBase64Images[idx] = result.data.url;
-                    if (badgeEl) { badgeEl.textContent = "✅ 上傳成功"; badgeEl.style.background = "rgba(20,140,60,0.85)"; }
-                } else {
-                    console.error("ImgBB 上傳失敗:", result);
-                    // 若失敗則降級為本地小圖
-                    uploadedBase64Images[idx] = compressedDataUrl;
-                    if (badgeEl) { badgeEl.textContent = "⚠️ 備援模式"; badgeEl.style.background = "rgba(180,100,0,0.85)"; }
+            const uploaded = await uploadImageToCloud(compressedDataUrl, keyHint);
+            if (uploaded && uploaded.url) {
+                uploadedBase64Images[idx] = uploaded.url;
+                if (badgeEl) {
+                    badgeEl.textContent = uploaded.provider === "gdrive" ? "✅ 已上傳雲端硬碟" : "✅ 上傳成功";
+                    badgeEl.style.background = "rgba(20,140,60,0.85)";
                 }
-            } catch (err) {
-                console.error("ImgBB 網路異常:", err);
-                uploadedBase64Images[idx] = compressedDataUrl;
-                if (badgeEl) { badgeEl.textContent = "⚠️ 備援模式"; badgeEl.style.background = "rgba(180,100,0,0.85)"; }
+            } else {
+                uploadedBase64Images[idx] = "__UPLOAD_FAILED__";
+                if (badgeEl) {
+                    badgeEl.textContent = "❌ 上傳失敗";
+                    badgeEl.style.background = "rgba(180,30,30,0.9)";
+                }
             }
         };
         reader.readAsDataURL(file);
@@ -2467,7 +2597,11 @@ function saveAdminMemory() {
 
     if (uploadedBase64Images.length > 0) {
         if (uploadedBase64Images.some(img => img === null)) {
-            alert("⏳ 照片還在陸續上傳至圖床中，請稍等全部顯示「✅ 上傳成功」後再按儲存！");
+            alert("⏳ 照片還在陸續上傳中，請稍等全部顯示「✅」後再按儲存！");
+            return;
+        }
+        if (uploadedBase64Images.some(img => img === "__UPLOAD_FAILED__")) {
+            alert("⚠️ 有照片上傳失敗，請重新選擇照片後再儲存，避免玩家看不到照片！");
             return;
         }
         // 文件上傳模式：讀取每張照片配獨立的留言輸入框

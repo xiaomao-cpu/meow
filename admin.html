@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=LXGW+WenKai+TC:wght@300;400;700&family=Liu+Jian+Mao+Cao&family=Long+Cang&family=Noto+Serif+TC:wght@400;600;700;900&family=Zhi+Mang+Xing&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261125_142000">
+    <link rel="stylesheet" href="style.css?v=20261213_134500">
     <style>
         body {
             background-color: var(--bg-color, #F4F1ED);
@@ -101,7 +101,7 @@
 
             <!-- 高級工具列（折疊或次要） -->
             <div style="margin-top: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted);">
-                <span>☁️ 雲端自動同步中</span>
+                <span id="admin-cloud-status-text">☁️ 雲端自動同步中</span>
                 <div style="display: flex; gap: 8px;">
                     <button id="admin-repair-photos-btn" type="button" class="btn-sm" onclick="recoverAllHistoryPhotos()" style="font-size:11px; padding:2px 6px;">☁️ 補傳本機照片</button>
                     <button id="admin-lock-button" class="btn-sm btn-sm-danger" type="button" style="font-size:11px; padding:2px 6px;">🔒 鎖定</button>
@@ -121,13 +121,13 @@
         <div class="lightbox-card" onclick="event.stopPropagation()">
             <button id="lightbox-close" class="lightbox-close-btn" type="button" aria-label="關閉">&times;</button>
             <div class="lightbox-img-wrap">
-                <img id="lightbox-img" src="" alt="放大相片" />
+                <img id="lightbox-img" src="" alt="放大相片" referrerpolicy="no-referrer" onerror="handleMemoryImgError(this)" />
             </div>
             <div id="lightbox-note" class="polaroid-note lightbox-note"></div>
         </div>
     </div>
 
-    <script src="script.js?v=20261125_142000"></script>
+    <script src="script.js?v=20261213_134500"></script>
     <script>
         document.addEventListener("DOMContentLoaded", () => {
             // 直接開啟後台，不需要密碼驗證
