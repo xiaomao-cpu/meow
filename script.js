@@ -1172,15 +1172,14 @@ function mergeMemoriesDeep(base, incoming) {
             const incomingPhotos = cleanIncoming.filter(item => item.type !== "letter" && item.type !== "room_config" && item.img);
             const incomingLetters = cleanIncoming.filter(item => item.type === "letter");
 
-            // 照片以 img 去重合併，並同步雲端的排版座標 (leftPct / topRatio / zIndex)
+            // 照片以雲端為主體同步排版座標；僅保留尚未上傳的本機 data:image 照片，避免已更換或已刪除的舊圖從 localStorage 復活重複
             const localPhotoMap = new Map(localPhotos.filter(i => i.img).map(i => [i.img, i]));
-            const incomingImgSet = new Set(incomingPhotos.map(i => i.img));
             const syncedPhotos = incomingPhotos.map(inc => {
                 const loc = localPhotoMap.get(inc.img);
                 return loc ? { ...loc, ...inc } : inc;
             });
-            const extraLocalPhotos = localPhotos.filter(loc => loc.img && !incomingImgSet.has(loc.img));
-            const mergedPhotos = [...syncedPhotos, ...extraLocalPhotos];
+            const unsyncedBase64Photos = localPhotos.filter(loc => loc.img && String(loc.img).startsWith("data:image"));
+            const mergedPhotos = [...syncedPhotos, ...unsyncedBase64Photos];
 
             // 多封信件合併：雲端為主體，同時保留本機剛新增、尚未完成雲端同步的信件（以 id 區分）
             let mergedLetters = localLetters;
