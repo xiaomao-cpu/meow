@@ -2031,6 +2031,11 @@ function renderAdminSavedList(filterQuery = "") {
                                 style="font-size:13px;margin:0;"
                             >${safeTxt}</textarea>
                             <div class="edit-card-actions">
+                                <label class="btn-sm" style="display:inline-flex;align-items:center;margin:0;cursor:pointer;" title="從相簿更換這張照片">
+                                    <span class="replace-btn-text">🖼️ 換圖</span>
+                                    <input type="file" accept="image/*" style="display:none;" onchange="replaceCardImage('${safeKeyJs}',${idx},this)" />
+                                </label>
+                                <button type="button" class="btn-sm" onclick="replaceCardImageByUrl('${safeKeyJs}',${idx})" title="貼上網址更換圖片">🔗 換網址</button>
                                 <button type="button" class="btn-sm" onclick="moveCardItem('${safeKeyJs}',${idx},-1)" ${idx === 0 ? 'disabled' : ''} title="向上排序">⬆️</button>
                                 <button type="button" class="btn-sm" onclick="moveCardItem('${safeKeyJs}',${idx},1)" ${idx === cards.length - 1 ? 'disabled' : ''} title="向下排序">⬇️</button>
                                 <button type="button" class="btn-sm btn-sm-danger" onclick="deleteCardItem('${safeKeyJs}',${idx})" title="刪除此照片">🗑</button>
@@ -2261,6 +2266,122 @@ window.addPhotosToRoomKey = async function(key, inputEl) {
         alert(`❌ 這 ${failedCount} 張照片全都上傳失敗，請檢查網路或確認 GAS 部署狀態後重試！`);
     }
     renderAdminSavedList();
+};
+
+function syncVisibleRoomInputsIntoData(allData, key) {
+    if (!allData || !Array.isArray(allData[key])) return;
+    allData[key].forEach((card, idx) => {
+        if (!card) return;
+        const txtEl = document.getElementById(`ecm-${key}-${idx}`);
+        if (txtEl) card.text = txtEl.value;
+        if (card.type === "letter") {
+            const replyEl = document.getElementById(`reply-${key}-${idx}`);
+            if (replyEl) card.reply = replyEl.value;
+        }
+    });
+}
+
+window.replaceCardImage = async function(key, index, inputEl) {
+    const file = inputEl && inputEl.files && inputEl.files[0];
+    if (!file) return;
+
+    _lastLocalSaveAt = Date.now();
+    const cardItemEl = inputEl.closest(".edit-card-item");
+    const thumbEl = cardItemEl ? cardItemEl.querySelector("img") : null;
+    const btnTextEl = inputEl.closest("label") ? inputEl.closest("label").querySelector(".replace-btn-text") : null;
+    const origThumbSrc = thumbEl ? thumbEl.src : "";
+    const origThumbOrigSrc = thumbEl ? (thumbEl.dataset.origSrc || origThumbSrc) : "";
+
+    inputEl.disabled = true;
+    if (btnTextEl) btnTextEl.textContent = "⏳ 上傳中...";
+
+    try {
+        const compressed = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                try {
+                    const img = await compressImage(e.target.result, 1200, 0.82);
+                    resolve(img);
+                } catch (err) {
+                    reject(err);
+                }
+            };
+            reader.onerror = () => reject(new Error("檔案讀取失敗"));
+            reader.readAsDataURL(file);
+        });
+
+        if (thumbEl) {
+            delete thumbEl.dataset.loadFailed;
+            thumbEl.dataset.fallbackStep = "0";
+            thumbEl.src = compressed;
+        }
+
+        _lastLocalSaveAt = Date.now();
+        const uploaded = await uploadImageToCloud(compressed, key);
+        _lastLocalSaveAt = Date.now();
+
+        if (uploaded && uploaded.url) {
+            const allData = getMemoriesData();
+            syncVisibleRoomInputsIntoData(allData, key);
+            const targetCard = allData[key] && allData[key][index];
+            if (!targetCard || targetCard.type === "letter" || targetCard.type === "room_config") {
+                alert("⚠️ 找不到對應的照片卡片，請重新整理後再試。");
+                return;
+            }
+            targetCard.img = uploaded.url;
+            saveMemoriesData(allData, true, false, true);
+
+            const searchInput = document.getElementById("admin-search-input");
+            renderAdminSavedList(searchInput ? searchInput.value.trim() : "");
+            const providerLabel = uploaded.provider === "gdrive" ? "（已存入 Google 雲端硬碟）" : "";
+            showToast(`✨ 已更換「${key}」第 ${index + 1} 張照片並同步雲端${providerLabel}！`);
+        } else {
+            if (thumbEl) {
+                thumbEl.dataset.origSrc = origThumbOrigSrc;
+                thumbEl.src = origThumbSrc;
+            }
+            if (btnTextEl) btnTextEl.textContent = "🖼️ 換圖";
+            alert("❌ 更換照片上傳失敗，原本的照片已保留，請稍後再試！");
+        }
+    } catch (err) {
+        console.error("更換圖片失敗:", err);
+        if (thumbEl) {
+            thumbEl.dataset.origSrc = origThumbOrigSrc;
+            thumbEl.src = origThumbSrc;
+        }
+        if (btnTextEl) btnTextEl.textContent = "🖼️ 換圖";
+        alert("❌ 圖片處理或上傳失敗，原本的照片已保留，請稍後再試！");
+    } finally {
+        if (inputEl) {
+            inputEl.value = "";
+            inputEl.disabled = false;
+        }
+    }
+};
+
+window.replaceCardImageByUrl = function(key, index) {
+    const allData = getMemoriesData();
+    const targetCard = allData[key] && allData[key][index];
+    if (!targetCard || targetCard.type === "letter" || targetCard.type === "room_config") return;
+
+    const currentUrl = targetCard.img || "";
+    const newUrl = window.prompt("請貼上新的圖片網址（支援 https:// 或相對路徑）：", currentUrl);
+    if (newUrl === null) return;
+
+    const trimmed = newUrl.trim();
+    const cleanUrl = sanitizeUrl(trimmed);
+    if (!cleanUrl || /^javascript:/i.test(cleanUrl)) {
+        alert("⚠️ 圖片網址無效或包含不允許的字元，請重新確認！");
+        return;
+    }
+
+    syncVisibleRoomInputsIntoData(allData, key);
+    targetCard.img = cleanUrl;
+    saveMemoriesData(allData, true, false, true);
+
+    const searchInput = document.getElementById("admin-search-input");
+    renderAdminSavedList(searchInput ? searchInput.value.trim() : "");
+    showToast(`✨ 已更新「${key}」第 ${index + 1} 張照片網址並同步雲端！`);
 };
 
 window.saveAllCardsForKey = function(key) {
