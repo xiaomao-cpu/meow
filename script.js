@@ -1830,6 +1830,11 @@ let _syncBackoffUntil = 0;
 const ADMIN_LETTER_DRAFT_KEY = "youquan_admin_letter_draft";
 
 function isAdminEditingList() {
+    if ((typeof _roomVoiceRecorders !== "undefined" && Object.keys(_roomVoiceRecorders).length > 0)
+        || (typeof _roomVoiceStarting !== "undefined" && Object.keys(_roomVoiceStarting).length > 0)
+        || (typeof _roomVoicePendingBlobs !== "undefined" && Object.keys(_roomVoicePendingBlobs).length > 0)) {
+        return true;
+    }
     const checkContainer = (container) => {
         if (!container) return false;
         const activeEl = document.activeElement;
@@ -3075,7 +3080,7 @@ function syncVisibleRoomInputsIntoData(allData, key) {
     }
 }
 
-window.updateRoomBellEnabled = function(key) {
+window.updateRoomBellEnabled = function (key) {
     const allData = getMemoriesData();
     if (!Array.isArray(allData[key])) return;
     syncVisibleRoomInputsIntoData(allData, key);
@@ -5482,7 +5487,45 @@ window.updateRoomBouquetSetting = function (key) {
 };
 
 const _roomVoiceRecorders = {};
+const _roomVoiceStarting = {};
 const _roomVoicePendingBlobs = {};
+
+function resetRoomVoiceRecordButton(key) {
+    const btn = document.getElementById(`room-voice-rec-btn-${key}`);
+    if (btn) {
+        btn.classList.remove("is-recording");
+        btn.disabled = false;
+        btn.textContent = "🎙️ 開始錄音";
+    }
+}
+
+function cleanupRoomVoiceRecorder(key) {
+    const recState = _roomVoiceRecorders[key];
+    if (recState) {
+        recState.cancelled = true;
+        if (recState.timer) {
+            clearInterval(recState.timer);
+            recState.timer = null;
+        }
+        if (recState.recorder) {
+            recState.recorder.ondataavailable = null;
+            recState.recorder.onerror = null;
+            recState.recorder.onstop = null;
+            try {
+                if (recState.recorder.state === "recording") {
+                    recState.recorder.stop();
+                }
+            } catch (_) { /* ignore stop errors during cleanup */ }
+        }
+        if (recState.stream) {
+            try {
+                recState.stream.getTracks().forEach(t => t.stop());
+            } catch (_) { /* ignore track stop errors */ }
+        }
+        delete _roomVoiceRecorders[key];
+    }
+    resetRoomVoiceRecordButton(key);
+}
 
 function renderPendingVoiceBar(key) {
     const box = document.getElementById(`room-voice-pending-${key}`);
@@ -5516,57 +5559,111 @@ function getSupportedRecorderMime() {
 
 window.toggleRoomVoiceRecord = async function (key) {
     const recState = _roomVoiceRecorders[key];
-    const btn = document.getElementById(`room-voice-rec-btn-${key}`);
 
-    if (recState && recState.recorder && recState.recorder.state === "recording") {
-        recState.recorder.stop();
-        if (recState.timer) clearInterval(recState.timer);
-        if (btn) {
-            btn.classList.remove("is-recording");
-            btn.textContent = "🎙️ 開始錄音";
+    if (recState) {
+        if (recState.timer) {
+            clearInterval(recState.timer);
+            recState.timer = null;
+        }
+        resetRoomVoiceRecordButton(key);
+        if (recState.recorder && recState.recorder.state === "recording") {
+            try {
+                recState.recorder.stop();
+            } catch (_) {
+                cleanupRoomVoiceRecorder(key);
+            }
+        } else {
+            cleanupRoomVoiceRecorder(key);
         }
         return;
     }
+
+    if (_roomVoiceStarting[key]) return;
 
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
         alert("此裝置或瀏覽器不支援直接錄音，請改用「📁 上傳音檔」選擇錄音檔！");
         return;
     }
 
+    cleanupRoomVoiceRecorder(key);
+    _roomVoiceStarting[key] = true;
+    const startBtn = document.getElementById(`room-voice-rec-btn-${key}`);
+    if (startBtn) {
+        startBtn.disabled = true;
+        startBtn.textContent = "⏳ 開啟麥克風中…";
+    }
+
+    let stream = null;
     try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         const mimeType = getSupportedRecorderMime();
         const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
         const chunks = [];
         const startAt = Date.now();
+        const stateObj = { recorder, stream, timer: null, cancelled: false };
+        _roomVoiceRecorders[key] = stateObj;
 
         recorder.ondataavailable = (e) => {
-            if (e.data && e.data.size > 0) chunks.push(e.data);
+            if (!stateObj.cancelled && e.data && e.data.size > 0) chunks.push(e.data);
+        };
+        recorder.onerror = (e) => {
+            console.error("錄音器錯誤:", e);
+            cleanupRoomVoiceRecorder(key);
+            alert("錄音過程中發生錯誤，請重新再試或改用「📁 上傳音檔」。");
         };
         recorder.onstop = () => {
-            stream.getTracks().forEach(t => t.stop());
+            if (stateObj.timer) {
+                clearInterval(stateObj.timer);
+                stateObj.timer = null;
+            }
+            if (stateObj.stream) {
+                try {
+                    stateObj.stream.getTracks().forEach(t => t.stop());
+                } catch (_) { /* ignore */ }
+            }
+            if (_roomVoiceRecorders[key] === stateObj) {
+                delete _roomVoiceRecorders[key];
+            }
+            resetRoomVoiceRecordButton(key);
+            if (stateObj.cancelled) return;
             const durationSec = Math.max(1, Math.round((Date.now() - startAt) / 1000));
             const finalMime = recorder.mimeType || mimeType || "audio/webm";
             const blob = new Blob(chunks, { type: finalMime });
             _roomVoicePendingBlobs[key] = { blob, mimeType: finalMime, durationSec };
-            delete _roomVoiceRecorders[key];
             renderPendingVoiceBar(key);
             showToast("🎙️ 錄音完成！可先試聽復古效果再上傳");
         };
 
         recorder.start();
         const timer = setInterval(() => {
+            if (!_roomVoiceRecorders[key] || _roomVoiceRecorders[key].timer !== timer) {
+                clearInterval(timer);
+                return;
+            }
             const elapsed = Math.round((Date.now() - startAt) / 1000);
-            if (btn) btn.textContent = `⏹ 停止錄音 (${formatDurationSec(elapsed)})`;
+            const liveBtn = document.getElementById(`room-voice-rec-btn-${key}`);
+            if (liveBtn) {
+                liveBtn.classList.add("is-recording");
+                liveBtn.textContent = `⏹ 停止錄音 (${formatDurationSec(elapsed)})`;
+            }
         }, 500);
-        if (btn) {
-            btn.classList.add("is-recording");
-            btn.textContent = "⏹ 停止錄音 (00:00)";
+        stateObj.timer = timer;
+        const liveBtn = document.getElementById(`room-voice-rec-btn-${key}`);
+        if (liveBtn) {
+            liveBtn.classList.add("is-recording");
+            liveBtn.textContent = "⏹ 停止錄音 (00:00)";
         }
-        _roomVoiceRecorders[key] = { recorder, timer };
     } catch (err) {
         console.error("錄音失敗:", err);
+        cleanupRoomVoiceRecorder(key);
+        if (stream) {
+            try { stream.getTracks().forEach(t => t.stop()); } catch (_) { /* ignore */ }
+        }
         alert("無法取得麥克風權限，請允許瀏覽器使用麥克風，或改用「📁 上傳音檔」。");
+    } finally {
+        delete _roomVoiceStarting[key];
+        const finalBtn = document.getElementById(`room-voice-rec-btn-${key}`);
+        if (finalBtn) finalBtn.disabled = false;
     }
 };
 
@@ -5627,12 +5724,14 @@ window.previewSavedVoiceTrack = async function (fileId, btnEl) {
 };
 
 window.cancelPendingVoice = function (key) {
+    cleanupRoomVoiceRecorder(key);
     VintageVinylEngine.stop();
     delete _roomVoicePendingBlobs[key];
     renderPendingVoiceBar(key);
 };
 
 window.uploadPendingVoiceToRoom = async function (key) {
+    cleanupRoomVoiceRecorder(key);
     const pending = _roomVoicePendingBlobs[key];
     if (!pending) return;
     const titleEl = document.getElementById(`room-voice-title-${key}`);
