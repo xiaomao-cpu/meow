@@ -79,7 +79,7 @@ function playPaperSFX() {
         gain.connect(ctx.destination);
         osc.start();
         osc.stop(ctx.currentTime + 0.08);
-    } catch (e) {}
+    } catch (e) { }
 }
 
 function playUnlockSFX() {
@@ -100,7 +100,7 @@ function playUnlockSFX() {
             osc.start(now + i * 0.06);
             osc.stop(now + i * 0.06 + 0.35);
         });
-    } catch (e) {}
+    } catch (e) { }
 }
 
 function fadeBGM(targetVolume, duration = 800) {
@@ -118,7 +118,7 @@ function fadeBGM(targetVolume, duration = 800) {
         }
     }
     if (targetVolume > 0 && bgm.paused) {
-        bgm.play().catch(() => {});
+        bgm.play().catch(() => { });
     }
     requestAnimationFrame(step);
 }
@@ -143,163 +143,179 @@ const introQuestions = [
 ];
 
 const FALLBACK_QUIZ_CONFIG = {
-  "characters": {
-    "1": { "name": "畔（男生版）", "image": "assets/畔（男）.jpg", "resultText": "「我們都一樣，心甘情願的被困在以愛為名的囚牢中」" },
-    "2": { "name": "默", "image": "assets/默.jpg", "resultText": "「她在，我便在；她走，我跟上。」" },
-    "3": { "name": "伽涅", "image": "assets/伽.jpg", "resultText": "「於是我打開鏡子，與你相擁，與我相擁。 」" },
-    "4": { "name": "畔（女生版）", "image": "assets/畔（女）.jpg", "resultText": "「我們都一樣，心甘情願的被困在以愛為名的囚牢中」" },
-    "5": { "name": "明昔", "image": "assets/明.jpg", "resultText": "「她明知是虛妄，依舊奔赴。」" },
-    "6": { "name": "艾蕾", "image": "assets/艾.jpg", "resultText": "「你比我，更像我。 」" },
-    "7": { "name": "芙羅拉", "image": "assets/芙.jpg", "resultText": "「你別坐高台，你要掉下來；你這麼好的人，就該和我一樣壞。」" }
-  },
-  "targetCharacters": { "M": ["1","2","3"], "F": ["4","5","6","7"] },
-  "paths": { "M": [0,1,2,3,5,6,8], "F": [0,1,2,4,5,6,7] },
-  "mutuallyExclusive": { "3": "I", "4": "K" },
-  "maxScores": { "1": 8, "2": 7, "3": 7, "4": 8, "5": 6, "6": 7, "7": 6 },
-  "questions": [
-    { "id": 0, "type": "single", "text": "請選擇您的性別", "options": [{ "val": "M", "text": "我是男生" }, { "val": "F", "text": "我是女生" }] },
-    { "id": 1, "type": "single", "text": "您遇到一個可以為之付出一切的愛人，您希望他是什麼樣的人？", "options": [
-      { "val": "A", "text": "A 願他是先向我俯身的人，將滿腔偏愛毫無保留地傾注於我。\n而這一切的前提，是我們同樣熾熱地深愛著彼此。" },
-      { "val": "B", "text": "B 愛從來不是一場衡量得失的付出。\n我甘願為你燃盡所有，只因在漫長晦暗的歲月裡，你曾是我生命中無可替代的微光。" },
-      { "val": "C", "text": "C 我本不信世間會有這樣一個人，畢竟我最深愛的永遠是自己。\n可那個人終究會出現，只不過是因為我在他眼底，看見了與我如出一轍的倒影。" },
-      { "val": "D", "text": "D 我從不打算交出真心，我只享受掌控這場情感博弈的愉悅。\n作為暗處的獵手，甚至披上楚楚可憐的皮囊誘他步步淪陷，才最令我沉醉。", "femaleOnly": true }
-    ]},
-    { "id": 2, "type": "single", "text": "您更想體驗哪種愛情？", "options": [
-      { "val": "A", "text": "A 命運總讓我們在擦肩的縫隙裡不斷錯過。\n我們彼此互為心底遙不可及的白月光，明明「深愛」入骨，卻始終欠缺一場真正「相愛」的光陰。\n那是刻在餘生裡的遺憾，而我願耗盡所有，去填補這份未盡的圓滿。" },
-      { "val": "B", "text": "B 用「愛情」來定義這段關係，未免太過庸俗。\n世上最值得傾心的終究是自己，可你偏偏是我的鏡中倒影，是塵世裡唯一能看透我本質的人。\n正因我如此瘋狂地迷戀著自己，才同樣無可救藥地沉溺於你。" },
-      { "val": "C", "text": "C 互為彼此最深的鐐銬，才是這場羈絆最真實的模樣。\n兩顆殘缺而惶恐的心，只能以最極端的姿態將對方死死扣留在身旁，即便身軀被刻下疼痛的烙印，只要能換來永恆的相守，於我而言便是極致的幸福。" },
-      { "val": "D", "text": "D 我們不問真心，只談佔有。\n你曾是我仰望過最潔淨無瑕的存在，可我偏想親手將你拉下神壇。\n唯有染上與我同樣的汙濁與罪孽，你才能徹底成為只屬於我的所有物。", "femaleOnly": true }
-    ]},
-    { "id": 3, "type": "multi", "text": "您絕對不能接受的雷點是？（多選題）", "options": [
-      { "val": "A", "text": "A 我無法接受我的 cp 擁有一條姐妹線，占比程度大過於我。即使我與我的 cp 在故事中都沒有把愛情線放在第一位，即便我忙得不可開交有其他的事情要做，我也無法接受。" },
-      { "val": "B", "text": "B 我無法接受偽替身文學。（您在故事中是知情，且甘願的情況下。）" },
-      { "val": "C", "text": "C 我無法接受外顯女 A 男 O 的感覺。（女 A 男 O 的粗略解釋：在一段感情中，女生是看起來更強勢的那一方。）" },
-      { "val": "D", "text": "D 我無法接受游離主線。" },
-      { "val": "E", "text": "E 我無法接受與 NPC 談戀愛。" },
-      { "val": "F", "text": "F 我無法接受自身道德底線過低。" },
-      { "val": "G", "text": "G 我無法接受自己與 cp 以外的玩家有大輸出互動。" },
-      { "val": "H", "text": "H 我無法接受 cp 與自己以外的玩家有大輸出互動。" },
-      { "val": "I", "text": "I 以上我都可以接受。" }
-    ]},
-    { "id": 4, "type": "multi", "text": "您絕對不能接受的雷點是？（多選題）", "options": [
-      { "val": "A", "text": "A 我無法接受我擁有一條「超越友情」的，邪門的姐妹線。" },
-      { "val": "B", "text": "B 我無法接受視角低，哪怕低視角會讓我看到更多的反轉，會讓我「擁有」更多的反轉。" },
-      { "val": "C", "text": "C 我無法接受在一段感情中，外顯女 A 男 O 的感覺。（女 A 男 O 的粗略解釋：在一段感情中，女生是看起來強勢的那一方。）" },
-      { "val": "D", "text": "D 我實在無法接受成為小丑，哪怕是會得到很好的體驗，我也絕對不想成為小丑。" },
-      { "val": "E", "text": "E 我無法接受被背刺。" },
-      { "val": "F", "text": "F 我無法接受與 NPC 互動。" },
-      { "val": "G", "text": "G 我無法接受自身道德底線過低。" },
-      { "val": "H", "text": "H 我無法接受類女同線。" },
-      { "val": "I", "text": "I 我無法接受自己與 cp 以外的玩家有大輸出互動。" },
-      { "val": "J", "text": "J 我無法接受 cp 與自己以外的玩家有大輸出互動。" },
-      { "val": "K", "text": "K 以上都可接受。" }
-    ]},
-    { "id": 5, "type": "single", "text": "您是否能扛壓？", "options": [
-      { "val": "A", "text": "A 我是脆弱的小花花，我無法抗壓。" },
-      { "val": "B", "text": "B 一般般，可以接受抗壓。" },
-      { "val": "C", "text": "C 我能扛著十公斤壓力跑二十公里！" }
-    ]},
-    { "id": 6, "type": "single", "text": "在劇本體驗過程中，您是否喜歡互動輸出？", "options": [
-      { "val": "A", "text": "A 我只想在角落縮著看大家表演。" },
-      { "val": "B", "text": "B 一般般，給我大卡還是能演得起來。" },
-      { "val": "C", "text": "C 全體目光朝我看齊！" }
-    ]},
-    { "id": 7, "type": "multi", "text": "您更喜歡以下哪些情感體驗呢？（多選）", "options": [
-      { "val": "A", "text": "A NPC 沉浸式戀愛，又戀又陪。" },
-      { "val": "B", "text": "B 偏愛。" },
-      { "val": "C", "text": "C 強制愛。" },
-      { "val": "D", "text": "D 被強制愛。" },
-      { "val": "E", "text": "E 主動出擊，把高嶺之花拉下神壇。" },
-      { "val": "F", "text": "F 純愛。" },
-      { "val": "G", "text": "G 背刺。" },
-      { "val": "H", "text": "H 被背刺。" },
-      { "val": "I", "text": "I 權謀。" },
-      { "val": "J", "text": "J 偏執。" },
-      { "val": "K", "text": "K 愧疚。" }
-    ]},
-    { "id": 8, "type": "multi", "text": "您更喜歡以下哪些情感體驗呢？（多選）", "options": [
-      { "val": "A", "text": "A NPC 沉浸式戀愛，又戀又陪。" },
-      { "val": "B", "text": "B 偏愛。" },
-      { "val": "C", "text": "C 強制愛。" },
-      { "val": "D", "text": "D 被強制愛。" },
-      { "val": "E", "text": "E 隱忍。" },
-      { "val": "F", "text": "F 純愛。" },
-      { "val": "G", "text": "G 背刺。" },
-      { "val": "H", "text": "H 復仇。" },
-      { "val": "I", "text": "I 權謀。" },
-      { "val": "J", "text": "J 偏執。" },
-      { "val": "K", "text": "K 愧疚。" }
-    ]}
-  ],
-  "scoring": {
-    "M": [
-      { "questionId": 1, "value": "A", "scores": { "1": 1 } },
-      { "questionId": 1, "value": "B", "scores": { "2": 1 } },
-      { "questionId": 1, "value": "C", "scores": { "3": 1 } },
-      { "questionId": 2, "value": "A", "scores": { "2": 1 } },
-      { "questionId": 2, "value": "B", "scores": { "3": 1 } },
-      { "questionId": 2, "value": "C", "scores": { "1": 1 } },
-      { "questionId": 3, "value": "C", "scores": { "1": -1 } },
-      { "questionId": 3, "value": "D", "scores": { "1": -1 } },
-      { "questionId": 3, "value": "E", "scores": { "1": -1 } },
-      { "questionId": 3, "value": "B", "scores": { "2": -1 } },
-      { "questionId": 3, "value": "A", "scores": { "3": -1 } },
-      { "questionId": 3, "value": "F", "scores": { "3": -1 } },
-      { "questionId": 3, "value": "G", "scores": { "3": -1 } },
-      { "questionId": 3, "value": "H", "scores": { "3": -1 } },
-      { "questionId": 5, "value": "B", "scores": { "1": 1 } },
-      { "questionId": 5, "value": "C", "scores": { "1": 1, "2": 1, "3": 1 } },
-      { "questionId": 6, "value": "B", "scores": { "1": 1 } },
-      { "questionId": 6, "value": "C", "scores": { "1": 1, "2": 1, "3": 1 } },
-      { "questionId": 8, "value": "A", "scores": { "1": 1 } },
-      { "questionId": 8, "value": "B", "scores": { "1": 1, "2": 1 } },
-      { "questionId": 8, "value": "C", "scores": { "3": 1 } },
-      { "questionId": 8, "value": "D", "scores": { "1": 1 } },
-      { "questionId": 8, "value": "E", "scores": { "2": 1 } },
-      { "questionId": 8, "value": "F", "scores": { "2": 1 } },
-      { "questionId": 8, "value": "G", "scores": { "3": 1 } },
-      { "questionId": 8, "value": "H", "scores": { "2": 1, "3": 1 } },
-      { "questionId": 8, "value": "I", "scores": { "3": 1 } },
-      { "questionId": 8, "value": "J", "scores": { "3": 1 } },
-      { "questionId": 8, "value": "K", "scores": { "1": 1 } }
+    "characters": {
+        "1": { "name": "畔（男生版）", "image": "assets/畔（男）.jpg", "resultText": "「我們都一樣，心甘情願的被困在以愛為名的囚牢中」" },
+        "2": { "name": "默", "image": "assets/默.jpg", "resultText": "「她在，我便在；她走，我跟上。」" },
+        "3": { "name": "伽涅", "image": "assets/伽.jpg", "resultText": "「於是我打開鏡子，與你相擁，與我相擁。 」" },
+        "4": { "name": "畔（女生版）", "image": "assets/畔（女）.jpg", "resultText": "「我們都一樣，心甘情願的被困在以愛為名的囚牢中」" },
+        "5": { "name": "明昔", "image": "assets/明.jpg", "resultText": "「她明知是虛妄，依舊奔赴。」" },
+        "6": { "name": "艾蕾", "image": "assets/艾.jpg", "resultText": "「你比我，更像我。 」" },
+        "7": { "name": "芙羅拉", "image": "assets/芙.jpg", "resultText": "「你別坐高台，你要掉下來；你這麼好的人，就該和我一樣壞。」" }
+    },
+    "targetCharacters": { "M": ["1", "2", "3"], "F": ["4", "5", "6", "7"] },
+    "paths": { "M": [0, 1, 2, 3, 5, 6, 8], "F": [0, 1, 2, 4, 5, 6, 7] },
+    "mutuallyExclusive": { "3": "I", "4": "K" },
+    "maxScores": { "1": 8, "2": 7, "3": 7, "4": 8, "5": 6, "6": 7, "7": 6 },
+    "questions": [
+        { "id": 0, "type": "single", "text": "請選擇您的性別", "options": [{ "val": "M", "text": "我是男生" }, { "val": "F", "text": "我是女生" }] },
+        {
+            "id": 1, "type": "single", "text": "您遇到一個可以為之付出一切的愛人，您希望他是什麼樣的人？", "options": [
+                { "val": "A", "text": "A 願他是先向我俯身的人，將滿腔偏愛毫無保留地傾注於我。\n而這一切的前提，是我們同樣熾熱地深愛著彼此。" },
+                { "val": "B", "text": "B 愛從來不是一場衡量得失的付出。\n我甘願為你燃盡所有，只因在漫長晦暗的歲月裡，你曾是我生命中無可替代的微光。" },
+                { "val": "C", "text": "C 我本不信世間會有這樣一個人，畢竟我最深愛的永遠是自己。\n可那個人終究會出現，只不過是因為我在他眼底，看見了與我如出一轍的倒影。" },
+                { "val": "D", "text": "D 我從不打算交出真心，我只享受掌控這場情感博弈的愉悅。\n作為暗處的獵手，甚至披上楚楚可憐的皮囊誘他步步淪陷，才最令我沉醉。", "femaleOnly": true }
+            ]
+        },
+        {
+            "id": 2, "type": "single", "text": "您更想體驗哪種愛情？", "options": [
+                { "val": "A", "text": "A 命運總讓我們在擦肩的縫隙裡不斷錯過。\n我們彼此互為心底遙不可及的白月光，明明「深愛」入骨，卻始終欠缺一場真正「相愛」的光陰。\n那是刻在餘生裡的遺憾，而我願耗盡所有，去填補這份未盡的圓滿。" },
+                { "val": "B", "text": "B 用「愛情」來定義這段關係，未免太過庸俗。\n世上最值得傾心的終究是自己，可你偏偏是我的鏡中倒影，是塵世裡唯一能看透我本質的人。\n正因我如此瘋狂地迷戀著自己，才同樣無可救藥地沉溺於你。" },
+                { "val": "C", "text": "C 互為彼此最深的鐐銬，才是這場羈絆最真實的模樣。\n兩顆殘缺而惶恐的心，只能以最極端的姿態將對方死死扣留在身旁，即便身軀被刻下疼痛的烙印，只要能換來永恆的相守，於我而言便是極致的幸福。" },
+                { "val": "D", "text": "D 我們不問真心，只談佔有。\n你曾是我仰望過最潔淨無瑕的存在，可我偏想親手將你拉下神壇。\n唯有染上與我同樣的汙濁與罪孽，你才能徹底成為只屬於我的所有物。", "femaleOnly": true }
+            ]
+        },
+        {
+            "id": 3, "type": "multi", "text": "您絕對不能接受的雷點是？（多選題）", "options": [
+                { "val": "A", "text": "A 我無法接受我的 cp 擁有一條姐妹線，占比程度大過於我。即使我與我的 cp 在故事中都沒有把愛情線放在第一位，即便我忙得不可開交有其他的事情要做，我也無法接受。" },
+                { "val": "B", "text": "B 我無法接受偽替身文學。（您在故事中是知情，且甘願的情況下。）" },
+                { "val": "C", "text": "C 我無法接受外顯女 A 男 O 的感覺。（女 A 男 O 的粗略解釋：在一段感情中，女生是看起來更強勢的那一方。）" },
+                { "val": "D", "text": "D 我無法接受游離主線。" },
+                { "val": "E", "text": "E 我無法接受與 NPC 談戀愛。" },
+                { "val": "F", "text": "F 我無法接受自身道德底線過低。" },
+                { "val": "G", "text": "G 我無法接受自己與 cp 以外的玩家有大輸出互動。" },
+                { "val": "H", "text": "H 我無法接受 cp 與自己以外的玩家有大輸出互動。" },
+                { "val": "I", "text": "I 以上我都可以接受。" }
+            ]
+        },
+        {
+            "id": 4, "type": "multi", "text": "您絕對不能接受的雷點是？（多選題）", "options": [
+                { "val": "A", "text": "A 我無法接受我擁有一條「超越友情」的，邪門的姐妹線。" },
+                { "val": "B", "text": "B 我無法接受視角低，哪怕低視角會讓我看到更多的反轉，會讓我「擁有」更多的反轉。" },
+                { "val": "C", "text": "C 我無法接受在一段感情中，外顯女 A 男 O 的感覺。（女 A 男 O 的粗略解釋：在一段感情中，女生是看起來強勢的那一方。）" },
+                { "val": "D", "text": "D 我實在無法接受成為小丑，哪怕是會得到很好的體驗，我也絕對不想成為小丑。" },
+                { "val": "E", "text": "E 我無法接受被背刺。" },
+                { "val": "F", "text": "F 我無法接受與 NPC 互動。" },
+                { "val": "G", "text": "G 我無法接受自身道德底線過低。" },
+                { "val": "H", "text": "H 我無法接受類女同線。" },
+                { "val": "I", "text": "I 我無法接受自己與 cp 以外的玩家有大輸出互動。" },
+                { "val": "J", "text": "J 我無法接受 cp 與自己以外的玩家有大輸出互動。" },
+                { "val": "K", "text": "K 以上都可接受。" }
+            ]
+        },
+        {
+            "id": 5, "type": "single", "text": "您是否能扛壓？", "options": [
+                { "val": "A", "text": "A 我是脆弱的小花花，我無法抗壓。" },
+                { "val": "B", "text": "B 一般般，可以接受抗壓。" },
+                { "val": "C", "text": "C 我能扛著十公斤壓力跑二十公里！" }
+            ]
+        },
+        {
+            "id": 6, "type": "single", "text": "在劇本體驗過程中，您是否喜歡互動輸出？", "options": [
+                { "val": "A", "text": "A 我只想在角落縮著看大家表演。" },
+                { "val": "B", "text": "B 一般般，給我大卡還是能演得起來。" },
+                { "val": "C", "text": "C 全體目光朝我看齊！" }
+            ]
+        },
+        {
+            "id": 7, "type": "multi", "text": "您更喜歡以下哪些情感體驗呢？（多選）", "options": [
+                { "val": "A", "text": "A NPC 沉浸式戀愛，又戀又陪。" },
+                { "val": "B", "text": "B 偏愛。" },
+                { "val": "C", "text": "C 強制愛。" },
+                { "val": "D", "text": "D 被強制愛。" },
+                { "val": "E", "text": "E 主動出擊，把高嶺之花拉下神壇。" },
+                { "val": "F", "text": "F 純愛。" },
+                { "val": "G", "text": "G 背刺。" },
+                { "val": "H", "text": "H 被背刺。" },
+                { "val": "I", "text": "I 權謀。" },
+                { "val": "J", "text": "J 偏執。" },
+                { "val": "K", "text": "K 愧疚。" }
+            ]
+        },
+        {
+            "id": 8, "type": "multi", "text": "您更喜歡以下哪些情感體驗呢？（多選）", "options": [
+                { "val": "A", "text": "A NPC 沉浸式戀愛，又戀又陪。" },
+                { "val": "B", "text": "B 偏愛。" },
+                { "val": "C", "text": "C 強制愛。" },
+                { "val": "D", "text": "D 被強制愛。" },
+                { "val": "E", "text": "E 隱忍。" },
+                { "val": "F", "text": "F 純愛。" },
+                { "val": "G", "text": "G 背刺。" },
+                { "val": "H", "text": "H 復仇。" },
+                { "val": "I", "text": "I 權謀。" },
+                { "val": "J", "text": "J 偏執。" },
+                { "val": "K", "text": "K 愧疚。" }
+            ]
+        }
     ],
-    "F": [
-      { "questionId": 1, "value": "A", "scores": { "4": 1 } },
-      { "questionId": 1, "value": "B", "scores": { "5": 1 } },
-      { "questionId": 1, "value": "C", "scores": { "6": 1 } },
-      { "questionId": 1, "value": "D", "scores": { "7": 1 } },
-      { "questionId": 2, "value": "A", "scores": { "5": 1 } },
-      { "questionId": 2, "value": "B", "scores": { "6": 1 } },
-      { "questionId": 2, "value": "C", "scores": { "4": 1 } },
-      { "questionId": 2, "value": "D", "scores": { "7": 1 } },
-      { "questionId": 4, "value": "C", "scores": { "4": -1 } },
-      { "questionId": 4, "value": "F", "scores": { "4": -1 } },
-      { "questionId": 4, "value": "A", "scores": { "5": -1, "6": -1 } },
-      { "questionId": 4, "value": "B", "scores": { "5": -1 } },
-      { "questionId": 4, "value": "E", "scores": { "5": -1 } },
-      { "questionId": 4, "value": "G", "scores": { "6": -1 } },
-      { "questionId": 4, "value": "H", "scores": { "6": -1 } },
-      { "questionId": 4, "value": "I", "scores": { "6": -1, "7": -1 } },
-      { "questionId": 4, "value": "J", "scores": { "6": -1 } },
-      { "questionId": 4, "value": "D", "scores": { "7": -1 } },
-      { "questionId": 5, "value": "B", "scores": { "4": 1, "7": 1 } },
-      { "questionId": 5, "value": "C", "scores": { "4": 1, "5": 1, "6": 1, "7": 1 } },
-      { "questionId": 6, "value": "A", "scores": { "5": 1 } },
-      { "questionId": 6, "value": "B", "scores": { "4": 1 } },
-      { "questionId": 6, "value": "C", "scores": { "5": 1, "6": 1, "7": 1 } },
-      { "questionId": 7, "value": "A", "scores": { "4": 1, "7": 1 } },
-      { "questionId": 7, "value": "B", "scores": { "4": 1, "5": 1, "7": 1 } },
-      { "questionId": 7, "value": "C", "scores": { "7": 1 } },
-      { "questionId": 7, "value": "D", "scores": { "4": 1 } },
-      { "questionId": 7, "value": "E", "scores": { "7": 1 } },
-      { "questionId": 7, "value": "F", "scores": { "4": 1, "5": 1, "7": 1 } },
-      { "questionId": 7, "value": "G", "scores": { "6": 1 } },
-      { "questionId": 7, "value": "H", "scores": { "5": 1 } },
-      { "questionId": 7, "value": "I", "scores": { "6": 1 } },
-      { "questionId": 7, "value": "J", "scores": { "6": 1 } },
-      { "questionId": 7, "value": "K", "scores": { "4": 1 } }
-    ]
-  }
+    "scoring": {
+        "M": [
+            { "questionId": 1, "value": "A", "scores": { "1": 1 } },
+            { "questionId": 1, "value": "B", "scores": { "2": 1 } },
+            { "questionId": 1, "value": "C", "scores": { "3": 1 } },
+            { "questionId": 2, "value": "A", "scores": { "2": 1 } },
+            { "questionId": 2, "value": "B", "scores": { "3": 1 } },
+            { "questionId": 2, "value": "C", "scores": { "1": 1 } },
+            { "questionId": 3, "value": "C", "scores": { "1": -1 } },
+            { "questionId": 3, "value": "D", "scores": { "1": -1 } },
+            { "questionId": 3, "value": "E", "scores": { "1": -1 } },
+            { "questionId": 3, "value": "B", "scores": { "2": -1 } },
+            { "questionId": 3, "value": "A", "scores": { "3": -1 } },
+            { "questionId": 3, "value": "F", "scores": { "3": -1 } },
+            { "questionId": 3, "value": "G", "scores": { "3": -1 } },
+            { "questionId": 3, "value": "H", "scores": { "3": -1 } },
+            { "questionId": 5, "value": "B", "scores": { "1": 1 } },
+            { "questionId": 5, "value": "C", "scores": { "1": 1, "2": 1, "3": 1 } },
+            { "questionId": 6, "value": "B", "scores": { "1": 1 } },
+            { "questionId": 6, "value": "C", "scores": { "1": 1, "2": 1, "3": 1 } },
+            { "questionId": 8, "value": "A", "scores": { "1": 1 } },
+            { "questionId": 8, "value": "B", "scores": { "1": 1, "2": 1 } },
+            { "questionId": 8, "value": "C", "scores": { "3": 1 } },
+            { "questionId": 8, "value": "D", "scores": { "1": 1 } },
+            { "questionId": 8, "value": "E", "scores": { "2": 1 } },
+            { "questionId": 8, "value": "F", "scores": { "2": 1 } },
+            { "questionId": 8, "value": "G", "scores": { "3": 1 } },
+            { "questionId": 8, "value": "H", "scores": { "2": 1, "3": 1 } },
+            { "questionId": 8, "value": "I", "scores": { "3": 1 } },
+            { "questionId": 8, "value": "J", "scores": { "3": 1 } },
+            { "questionId": 8, "value": "K", "scores": { "1": 1 } }
+        ],
+        "F": [
+            { "questionId": 1, "value": "A", "scores": { "4": 1 } },
+            { "questionId": 1, "value": "B", "scores": { "5": 1 } },
+            { "questionId": 1, "value": "C", "scores": { "6": 1 } },
+            { "questionId": 1, "value": "D", "scores": { "7": 1 } },
+            { "questionId": 2, "value": "A", "scores": { "5": 1 } },
+            { "questionId": 2, "value": "B", "scores": { "6": 1 } },
+            { "questionId": 2, "value": "C", "scores": { "4": 1 } },
+            { "questionId": 2, "value": "D", "scores": { "7": 1 } },
+            { "questionId": 4, "value": "C", "scores": { "4": -1 } },
+            { "questionId": 4, "value": "F", "scores": { "4": -1 } },
+            { "questionId": 4, "value": "A", "scores": { "5": -1, "6": -1 } },
+            { "questionId": 4, "value": "B", "scores": { "5": -1 } },
+            { "questionId": 4, "value": "E", "scores": { "5": -1 } },
+            { "questionId": 4, "value": "G", "scores": { "6": -1 } },
+            { "questionId": 4, "value": "H", "scores": { "6": -1 } },
+            { "questionId": 4, "value": "I", "scores": { "6": -1, "7": -1 } },
+            { "questionId": 4, "value": "J", "scores": { "6": -1 } },
+            { "questionId": 4, "value": "D", "scores": { "7": -1 } },
+            { "questionId": 5, "value": "B", "scores": { "4": 1, "7": 1 } },
+            { "questionId": 5, "value": "C", "scores": { "4": 1, "5": 1, "6": 1, "7": 1 } },
+            { "questionId": 6, "value": "A", "scores": { "5": 1 } },
+            { "questionId": 6, "value": "B", "scores": { "4": 1 } },
+            { "questionId": 6, "value": "C", "scores": { "5": 1, "6": 1, "7": 1 } },
+            { "questionId": 7, "value": "A", "scores": { "4": 1, "7": 1 } },
+            { "questionId": 7, "value": "B", "scores": { "4": 1, "5": 1, "7": 1 } },
+            { "questionId": 7, "value": "C", "scores": { "7": 1 } },
+            { "questionId": 7, "value": "D", "scores": { "4": 1 } },
+            { "questionId": 7, "value": "E", "scores": { "7": 1 } },
+            { "questionId": 7, "value": "F", "scores": { "4": 1, "5": 1, "7": 1 } },
+            { "questionId": 7, "value": "G", "scores": { "6": 1 } },
+            { "questionId": 7, "value": "H", "scores": { "5": 1 } },
+            { "questionId": 7, "value": "I", "scores": { "6": 1 } },
+            { "questionId": 7, "value": "J", "scores": { "6": 1 } },
+            { "questionId": 7, "value": "K", "scores": { "4": 1 } }
+        ]
+    }
 };
 
 quizConfig = FALLBACK_QUIZ_CONFIG;
@@ -386,7 +402,7 @@ function showToast(message) {
 }
 
 function startQuiz() {
-    try { if (bgm) startBgm(); } catch (e) {}
+    try { if (bgm) startBgm(); } catch (e) { }
     currentPath = [];
     currentStep = 0;
     gender = null;
@@ -1000,7 +1016,7 @@ function createFeatherPhotonEffect(e) {
 
             setTimeout(() => feather.remove(), 2300);
         }
-    } catch (_) {}
+    } catch (_) { }
 }
 
 window.addEventListener("pointerdown", createFeatherPhotonEffect);
@@ -1073,7 +1089,7 @@ function getDeletedKeys() {
     try {
         const raw = localStorage.getItem(DELETED_KEYS_STORAGE_KEY);
         return raw ? JSON.parse(raw) : [];
-    } catch(e) {
+    } catch (e) {
         return [];
     }
 }
@@ -1085,7 +1101,7 @@ function addDeletedKey(key) {
         list.push(key);
         try {
             localStorage.setItem(DELETED_KEYS_STORAGE_KEY, JSON.stringify(list));
-        } catch(e) {}
+        } catch (e) { }
     }
 }
 
@@ -1095,10 +1111,10 @@ function removeDeletedKey(key) {
     list = list.filter(k => k !== key);
     try {
         localStorage.setItem(DELETED_KEYS_STORAGE_KEY, JSON.stringify(list));
-    } catch(e) {}
+    } catch (e) { }
 }
 
-window.recoverDeletedRoom = function(key) {
+window.recoverDeletedRoom = function (key) {
     if (!confirm(`確定要復原「${key}」嗎？這將會把雲端上該房間的照片全部拉回來。`)) return;
     removeDeletedKey(key);
     // 強制從雲端拉取最新資料，因為移除了黑名單，所以會自動合併進來
@@ -1265,11 +1281,11 @@ function parseCustomWhisperLines(rawText, playerName = "畔") {
 }
 
 const ROOM_HOTSPOTS = [
-    { id: "photowall", label: "照片牆", icon: "🖼️", left: 50, top: 23 },
+    { id: "photowall", label: "我們的回憶", icon: "🖼️", left: 50, top: 23 },
     { id: "vinyl", label: "唱片機", icon: "🎵", left: 26, top: 48 },
-    { id: "bouquet", label: "游泉的花束", icon: "💐", left: 74, top: 48 },
+    { id: "bouquet", label: "游泉留下的花束", icon: "💐", left: 74, top: 48 },
     { id: "letter", label: "來自游泉的信", icon: "✉️", left: 28, top: 73 },
-    { id: "bell", label: "思念鈴鐺", icon: "🔔", left: 72, top: 73 }
+    { id: "bell", label: "想我的話搖一下這個鈴鐺吧。", icon: "🔔", left: 72, top: 73 }
 ];
 
 function getBouquetById(id) {
@@ -1969,7 +1985,7 @@ function initPolaroidDrag(card, cardIndex, layoutMode = "grid") {
             }
             return;
         }
-        
+
         isDragging = true;
         hasMoved = false;
         card.classList.add("dragging");
@@ -2078,7 +2094,7 @@ async function openSecretPanScreen(key, fromAdmin = false) {
         }
         return;
     }
-    
+
     // 進入時強制從雲端拉取最新照片（靜默同步，不跳後台提示）
     await syncMemoriesFromCloud(true, true);
 
@@ -2199,7 +2215,7 @@ async function openSecretPanScreen(key, fromAdmin = false) {
     }
 
     playUnlockSFX();
-    
+
     // 只有從「游泉後台」進入預覽時，才顯示「返回游泉後台」按鈕；普通玩家「畔」看不到
     const toAdminBtn = document.getElementById("secret-to-admin-button");
     if (toAdminBtn) {
@@ -2258,7 +2274,7 @@ function extractGoogleDriveFileId(url) {
     return null;
 }
 
-window.handleMemoryImgError = async function(imgEl) {
+window.handleMemoryImgError = async function (imgEl) {
     if (!imgEl || imgEl.dataset.loadFailed === "1") return;
     const origSrc = imgEl.dataset.origSrc || imgEl.getAttribute("src") || "";
     if (!origSrc || origSrc.startsWith("data:")) return;
@@ -2310,7 +2326,7 @@ window.handleMemoryImgError = async function(imgEl) {
 };
 
 // 點擊拍立得卡片：移至最上層並開啟放大瀏覽
-window.bringPolaroidToFront = function(card) {
+window.bringPolaroidToFront = function (card) {
     const allCards = document.querySelectorAll(".polaroid-card");
     let maxZ = 0;
     allCards.forEach(c => {
@@ -2343,7 +2359,7 @@ function openPhotoLightbox(imgSrc, noteText, origSrc = "") {
     imgEl.dataset.fallbackStep = "0";
     delete imgEl.dataset.loadFailed;
     imgEl.dataset.origSrc = origSrc || imgSrc;
-    imgEl.onerror = function() { window.handleMemoryImgError(this); };
+    imgEl.onerror = function () { window.handleMemoryImgError(this); };
     imgEl.src = imgSrc;
     if (noteText) {
         noteEl.textContent = noteText;
@@ -2378,7 +2394,7 @@ function checkAdminAuthAndOpen() {
             openYouquanAdminModal();
             return;
         }
-    } catch (e) {}
+    } catch (e) { }
 
     // 3. 否則彈出密碼驗證 Modal
     showAdminAuthModal();
@@ -2388,7 +2404,7 @@ function showAdminAuthModal() {
     const modal = document.getElementById("youquan-admin-auth-modal");
     const pwdInput = document.getElementById("admin-password-input");
     const errorEl = document.getElementById("admin-password-error");
-    
+
     if (pwdInput) {
         pwdInput.value = "";
     }
@@ -2422,7 +2438,7 @@ function submitAdminAuth(forcedPassword) {
         if (rememberCheckbox && rememberCheckbox.checked) {
             try {
                 localStorage.setItem(ADMIN_AUTH_KEY, "true");
-            } catch (e) {}
+            } catch (e) { }
         }
         closeAdminAuthModal();
         openYouquanAdminModal();
@@ -2448,7 +2464,7 @@ function openYouquanAdminModal() {
     }
     const modal = document.getElementById("youquan-admin-modal");
     if (modal) modal.classList.remove("hidden");
-    
+
     // 如果從密語小黑屋進入，自動帶入該密語/房號
     if (typeof activeSecretKey !== "undefined" && activeSecretKey) {
         const keyInput = document.getElementById("admin-key-input");
@@ -2461,7 +2477,7 @@ function openYouquanAdminModal() {
         try {
             const savedDraft = localStorage.getItem(ADMIN_LETTER_DRAFT_KEY);
             if (savedDraft) letterInput.value = savedDraft;
-        } catch (_) {}
+        } catch (_) { }
     }
 
     const allDataForDue = getMemoriesData();
@@ -2569,8 +2585,8 @@ function renderAdminSavedList(filterQuery = "", clearedRoomKey = null) {
                 if (card.type === "room_config") return "";
                 if (card.type === "letter") {
                     letterSeq += 1;
-                    const safeTxt = (card.text || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-                    const safeReply = (card.reply || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+                    const safeTxt = (card.text || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+                    const safeReply = (card.reply || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
                     const isPendingSchedule = isLetterScheduledPending(card);
                     const schedParts = card.scheduledAt ? formatTaipeiDateTimeParts(card.scheduledAt) : { date: "", time: "00:00", label: "" };
                     const autoBadge = (card.autoSent || card.title)
@@ -2621,7 +2637,7 @@ function renderAdminSavedList(filterQuery = "", clearedRoomKey = null) {
                 const imgSrc = card.img && card.img.startsWith("data:")
                     ? card.img
                     : sanitizeUrl(card.img);
-                const safeTxt = (card.text || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+                const safeTxt = (card.text || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
                 return `
                     <div class="edit-card-item">
                         <img src="${imgSrc}" data-orig-src="${imgSrc}" referrerpolicy="no-referrer" onerror="handleMemoryImgError(this)" alt="card ${idx + 1}" />
@@ -2755,8 +2771,8 @@ function renderAdminSavedList(filterQuery = "", clearedRoomKey = null) {
                                 <div id="room-voice-pending-${escapeHtml(k)}" class="room-voice-pending hidden"></div>
                                 <div class="room-voice-track-list" id="room-voice-list-${escapeHtml(k)}">
                                     ${roomCfg.voiceTracks.length === 0
-                                        ? `<div style="font-size:11px; color:var(--muted);">尚未新增語音唱片。錄音或上傳後會存在你的 Google 雲端硬碟。</div>`
-                                        : roomCfg.voiceTracks.map(t => `
+                    ? `<div style="font-size:11px; color:var(--muted);">尚未新增語音唱片。錄音或上傳後會存在你的 Google 雲端硬碟。</div>`
+                    : roomCfg.voiceTracks.map(t => `
                                             <div class="room-voice-track-item">
                                                 <span class="room-voice-track-name">🎵 ${escapeHtml(t.title || "游泉語音")} ${t.durationSec ? `<small>(${formatDurationSec(t.durationSec)})</small>` : ""}</span>
                                                 <div style="display:flex; gap:4px;">
@@ -2920,7 +2936,7 @@ async function uploadImageToCloud(compressedDataUrl, roomHint = "") {
     return null;
 }
 
-window.addPhotosToRoomKey = async function(key, inputEl) {
+window.addPhotosToRoomKey = async function (key, inputEl) {
     const files = Array.from(inputEl.files);
     if (!files.length) return;
 
@@ -3068,7 +3084,7 @@ window.updateRoomBellEnabled = function(key) {
     showToast(cfg.bellEnabled ? `🔔 已在「${key}」顯示思念鈴鐺` : `🔔 已在「${key}」隱藏思念鈴鐺`);
 };
 
-window.updateRoomInteractiveTexts = function(key) {
+window.updateRoomInteractiveTexts = function (key) {
     const allData = getMemoriesData();
     if (!Array.isArray(allData[key])) return;
     syncVisibleRoomInputsIntoData(allData, key);
@@ -3083,7 +3099,7 @@ window.updateRoomInteractiveTexts = function(key) {
     showToast(`✨ 已更新「${key}」的互動自訂文字並同步雲端`);
 };
 
-window.clearLetterSchedule = function(key, idx) {
+window.clearLetterSchedule = function (key, idx) {
     const allData = getMemoriesData();
     const card = allData[key] && allData[key][idx];
     if (!card || card.type !== "letter") return;
@@ -3096,7 +3112,7 @@ window.clearLetterSchedule = function(key, idx) {
     showToast(`⚡ 已取消預約，「${key}」的玩家現在可以看到這封信了！`);
 };
 
-window.updateRoomPersonalization = function(key) {
+window.updateRoomPersonalization = function (key) {
     const allData = getMemoriesData();
     if (!Array.isArray(allData[key])) return;
     syncVisibleRoomInputsIntoData(allData, key);
@@ -3113,7 +3129,7 @@ window.updateRoomPersonalization = function(key) {
     showToast(`✉️ 已更新「${key}」的個人化與節日自動寄信設定`);
 };
 
-window.replaceCardImage = async function(key, index, inputEl) {
+window.replaceCardImage = async function (key, index, inputEl) {
     const file = inputEl && inputEl.files && inputEl.files[0];
     if (!file) return;
 
@@ -3191,7 +3207,7 @@ window.replaceCardImage = async function(key, index, inputEl) {
     }
 };
 
-window.replaceCardImageByUrl = function(key, index) {
+window.replaceCardImageByUrl = function (key, index) {
     const allData = getMemoriesData();
     const targetCard = allData[key] && allData[key][index];
     if (!targetCard || targetCard.type === "letter" || targetCard.type === "room_config") return;
@@ -3216,13 +3232,13 @@ window.replaceCardImageByUrl = function(key, index) {
     showToast(`✨ 已更新「${key}」第 ${index + 1} 張照片網址並同步雲端！`);
 };
 
-window.saveAllCardsForKey = function(key) {
+window.saveAllCardsForKey = function (key) {
     const allData = getMemoriesData();
     if (!allData[key]) return;
-    
+
     // 只拿非預設的卡片，因為畫面渲染是基於這個順序 (idx)
     let memories = allData[key].filter(item => !isDefaultSampleCard(item));
-    
+
     let updatedCount = 0;
     memories.forEach((card, idx) => {
         const textarea = document.getElementById(`ecm-${key}-${idx}`);
@@ -3274,7 +3290,7 @@ window.saveAllCardsForKey = function(key) {
     renderAdminSavedList(searchInput ? searchInput.value.trim() : "", key);
 };
 
-window.addLetterToRoomKey = function(key) {
+window.addLetterToRoomKey = function (key) {
     const allData = getMemoriesData();
     const resolvedKey = allData[key]
         ? key
@@ -3304,7 +3320,7 @@ window.addLetterToRoomKey = function(key) {
     showToast(`✨ 已在「${resolvedKey}」新增第 ${existingCount + 1} 封信！編輯後請記得按儲存變更。`);
 };
 
-window.previewAdminKey = function(key) {
+window.previewAdminKey = function (key) {
     closeYouquanAdminModal();
     const previewContainer = document.getElementById('preview-main-container');
     if (previewContainer) {
@@ -3313,7 +3329,7 @@ window.previewAdminKey = function(key) {
     openSecretPanScreen(key, true);
 };
 
-window.setRoomLayout = function(key, layout) {
+window.setRoomLayout = function (key, layout) {
     if (!ROOM_LAYOUT_LABELS[layout]) return;
     const allData = getMemoriesData();
     if (!allData[key]) return;
@@ -3332,7 +3348,7 @@ window.setRoomLayout = function(key, layout) {
     showToast(`🖼️ 「${key}」已切換為「${ROOM_LAYOUT_LABELS[layout]}」並同步雲端！`);
 };
 
-window.resetRoomLayoutPositions = function(key) {
+window.resetRoomLayoutPositions = function (key) {
     if (!confirm(`確定要重置「${key}」的手動拖曳位置，恢復預設排版嗎？`)) return;
     const allData = getMemoriesData();
     if (!allData[key]) return;
@@ -3350,7 +3366,7 @@ window.resetRoomLayoutPositions = function(key) {
     showToast(`🔄 已重置「${key}」的自由拖曳位置並同步雲端！`);
 };
 
-window.moveCardItem = function(key, index, direction) {
+window.moveCardItem = function (key, index, direction) {
     const allData = getMemoriesData();
     if (!allData[key]) return;
     let targetIdx = index + direction;
@@ -3367,12 +3383,12 @@ window.moveCardItem = function(key, index, direction) {
     renderAdminSavedList(searchInput ? searchInput.value.trim() : "", key);
 };
 
-window.toggleAllRoomDetails = function(openState) {
+window.toggleAllRoomDetails = function (openState) {
     const details = document.querySelectorAll("#admin-saved-list details.edit-key-section");
     details.forEach(d => d.open = openState);
 };
 
-window.saveCardEdit = function(key, index) {
+window.saveCardEdit = function (key, index) {
     const allData = getMemoriesData();
     if (!allData[key] || !allData[key][index]) return;
     const textarea = document.getElementById(`ecm-${key}-${index}`);
@@ -3387,7 +3403,7 @@ window.saveCardEdit = function(key, index) {
     setTimeout(() => { btn.textContent = orig; btn.disabled = false; }, 1500);
 };
 
-window.deleteCardItem = function(key, index) {
+window.deleteCardItem = function (key, index) {
     const allData = getMemoriesData();
     if (!allData[key] || !allData[key][index]) return;
     const targetItem = allData[key][index];
@@ -3413,7 +3429,7 @@ window.deleteCardItem = function(key, index) {
     renderAdminSavedList(searchInput ? searchInput.value.trim() : "", key);
 };
 
-window.deleteAdminKey = function(key) {
+window.deleteAdminKey = function (key) {
     if (!confirm(`確定清空「${key}」的所有照片嗎？`)) return;
     addDeletedKey(key);
     const allData = getMemoriesData();
@@ -3422,7 +3438,7 @@ window.deleteAdminKey = function(key) {
     renderAdminSavedList();
 };
 
-window.recoverAllHistoryPhotos = async function() {
+window.recoverAllHistoryPhotos = async function () {
     const allData = getMemoriesData();
     const targets = [];
 
@@ -3509,7 +3525,7 @@ function handleAdminPhotoUpload(e) {
                     class="admin-per-photo-msg modal-textarea"
                     data-idx="${i}"
                     rows="2"
-                    placeholder="第 ${i+1} 張照片的悄悄話（可留空）..."
+                    placeholder="第 ${i + 1} 張照片的悄悄話（可留空）..."
                     style="flex:1;min-width:0;margin:0;font-size:15px;"
                 ></textarea>
             </div>
@@ -3521,7 +3537,7 @@ function handleAdminPhotoUpload(e) {
     // 並行處理每張圖：上傳至雲端圖床取得網址
     files.forEach((file, idx) => {
         const reader = new FileReader();
-        reader.onload = async function(evt) {
+        reader.onload = async function (evt) {
             const thumbEl = document.getElementById(`photo-thumb-${idx}`);
             const badgeEl = document.getElementById(`photo-badge-${idx}`);
 
@@ -3581,7 +3597,7 @@ function saveAdminMemory() {
             skippedHolidayKeys: []
         }];
     }
-    
+
     // 如果有寫信，存入新的信件物件（支援同房號多封信與單封預約時間）
     let scheduledLetterLabel = "";
     if (letterMsg) {
@@ -3604,7 +3620,7 @@ function saveAdminMemory() {
         if (titleInput) titleInput.value = "";
         if (sdateInput) sdateInput.value = "";
         if (stimeInput) stimeInput.value = "00:00";
-        try { localStorage.removeItem(ADMIN_LETTER_DRAFT_KEY); } catch (_) {}
+        try { localStorage.removeItem(ADMIN_LETTER_DRAFT_KEY); } catch (_) { }
     }
 
     if (uploadedBase64Images.length > 0) {
@@ -3741,7 +3757,7 @@ document.addEventListener('DOMContentLoaded', () => {
         adminLockButton.addEventListener("click", () => {
             try {
                 localStorage.removeItem(ADMIN_AUTH_KEY);
-            } catch (e) {}
+            } catch (e) { }
             showToast("🔒 已鎖定後台，下次需重新輸入密碼");
         });
     }
@@ -3763,7 +3779,7 @@ document.addEventListener('DOMContentLoaded', () => {
             try {
                 if (e.target.value) localStorage.setItem(ADMIN_LETTER_DRAFT_KEY, e.target.value);
                 else localStorage.removeItem(ADMIN_LETTER_DRAFT_KEY);
-            } catch (_) {}
+            } catch (_) { }
         });
     }
 
@@ -3788,7 +3804,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!canvas) return;
             const a = document.createElement("a");
             a.href = canvas.toDataURL("image/png");
-            a.download = `向生而死_測驗結果海報_${new Date().toISOString().slice(0,10)}.png`;
+            a.download = `向生而死_測驗結果海報_${new Date().toISOString().slice(0, 10)}.png`;
             a.click();
         });
     }
@@ -3800,12 +3816,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const secretKeySubmit = document.getElementById("secret-key-submit");
     const secretKeyInput = document.getElementById("secret-key-input");
-    
+
     const handleSecretKeySubmit = () => {
         const key = secretKeyInput ? secretKeyInput.value.trim() : "";
         const modal = document.getElementById("secret-key-modal");
         if (modal) modal.classList.add("hidden");
-        
+
         if (key.includes("游泉") || key.toLowerCase() === "admin") {
             checkAdminAuthAndOpen();
         } else {
@@ -4143,7 +4159,7 @@ function renderPlayerLetterTabs(roomKey, letters, activeOrder) {
     }).join("");
 }
 
-window.selectPlayerLetter = function(orderIdx) {
+window.selectPlayerLetter = function (orderIdx) {
     const roomKey = currentOpenedLetterRoomKey;
     if (!roomKey) return;
     const allData = getMemoriesData();
@@ -4181,7 +4197,7 @@ window.selectPlayerLetter = function(orderIdx) {
     renderPlayerLetterTabs(roomKey, letters, safeIdx);
 };
 
-window.openPlayerLetterModal = function(roomKey, preferredOrder) {
+window.openPlayerLetterModal = function (roomKey, preferredOrder) {
     const allData = getMemoriesData();
     const resolvedKey = allData[roomKey]
         ? roomKey
@@ -4355,7 +4371,7 @@ function readHolidaySchedulesFromDom(baseSchedules) {
     return list;
 }
 
-window.renderAdminHolidaySection = function() {
+window.renderAdminHolidaySection = function () {
     const listEl = document.getElementById("admin-holiday-list");
     const badgeEl = document.getElementById("admin-holiday-summary-badge");
     if (!listEl) return;
@@ -4488,7 +4504,7 @@ window.renderAdminHolidaySection = function() {
     }).join("");
 };
 
-window.setHolidayTargetMode = function(idx, mode) {
+window.setHolidayTargetMode = function (idx, mode) {
     const allData = getMemoriesData();
     const schedules = readHolidaySchedulesFromDom(getHolidaySchedules(allData));
     if (!schedules[idx]) return;
@@ -4498,7 +4514,7 @@ window.setHolidayTargetMode = function(idx, mode) {
     renderAdminHolidaySection();
 };
 
-window.toggleHolidayTargetRoomsAll = function(idx, selectAll) {
+window.toggleHolidayTargetRoomsAll = function (idx, selectAll) {
     const card = document.getElementById(`holiday-card-${idx}`);
     if (!card) return;
     card.querySelectorAll(`.holiday-target-room-cb[data-idx="${idx}"]`).forEach(cb => {
@@ -4506,7 +4522,7 @@ window.toggleHolidayTargetRoomsAll = function(idx, selectAll) {
     });
 };
 
-window.addHolidaySchedule = function() {
+window.addHolidaySchedule = function () {
     const allData = getMemoriesData();
     const schedules = readHolidaySchedulesFromDom(getHolidaySchedules(allData));
     const newSched = {
@@ -4539,7 +4555,7 @@ window.addHolidaySchedule = function() {
     showToast("➕ 已新增節日排程，編輯後請記得按「儲存」");
 };
 
-window.saveHolidaySchedule = function(idx) {
+window.saveHolidaySchedule = function (idx) {
     const allData = getMemoriesData();
     const schedules = readHolidaySchedulesFromDom(getHolidaySchedules(allData));
     setHolidaySchedules(allData, schedules);
@@ -4549,7 +4565,7 @@ window.saveHolidaySchedule = function(idx) {
     showToast(`💾 已儲存「${title}」並同步至雲端！`);
 };
 
-window.toggleHolidaySchedule = function(idx, enabled) {
+window.toggleHolidaySchedule = function (idx, enabled) {
     const allData = getMemoriesData();
     const schedules = readHolidaySchedulesFromDom(getHolidaySchedules(allData));
     if (!schedules[idx]) return;
@@ -4560,7 +4576,7 @@ window.toggleHolidaySchedule = function(idx, enabled) {
     showToast(`${enabled ? "✅ 已啟用" : "⏸️ 已停用"}「${schedules[idx].title || "節日排程"}」`);
 };
 
-window.deleteHolidaySchedule = function(idx) {
+window.deleteHolidaySchedule = function (idx) {
     const allData = getMemoriesData();
     const schedules = getHolidaySchedules(allData);
     const target = schedules[idx];
@@ -4574,7 +4590,7 @@ window.deleteHolidaySchedule = function(idx) {
     showToast(`🗑️ 已刪除「${target.title || "節日排程"}」`);
 };
 
-window.runDueHolidayCheckManual = function() {
+window.runDueHolidayCheckManual = function () {
     const allData = getMemoriesData();
     const schedules = readHolidaySchedulesFromDom(getHolidaySchedules(allData));
     setHolidaySchedules(allData, schedules);
@@ -4591,7 +4607,7 @@ window.runDueHolidayCheckManual = function() {
     }
 };
 
-window.sendHolidayScheduleNow = function(idx) {
+window.sendHolidayScheduleNow = function (idx) {
     const allData = getMemoriesData();
     const schedules = readHolidaySchedulesFromDom(getHolidaySchedules(allData));
     const schedule = schedules[idx];
@@ -4672,7 +4688,7 @@ function playBrassBellSFX() {
     try {
         const ctx = getAudioContext();
         if (!ctx) return;
-        if (ctx.state === "suspended") ctx.resume().catch(() => {});
+        if (ctx.state === "suspended") ctx.resume().catch(() => { });
         const now = ctx.currentTime;
         const partials = [
             { freq: 1180, amp: 0.16, dur: 1.4 },
@@ -4717,7 +4733,7 @@ const VintageVinylEngine = {
 
     _getCtx() {
         const ctx = getAudioContext();
-        if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+        if (ctx && ctx.state === "suspended") ctx.resume().catch(() => { });
         return ctx;
     },
 
@@ -4776,11 +4792,11 @@ const VintageVinylEngine = {
                 master.gain.cancelScheduledValues(t);
                 master.gain.setValueAtTime(Math.max(master.gain.value, 0.0001), t);
                 master.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
-            } catch (_) {}
+            } catch (_) { }
         }
         setTimeout(() => {
-            try { if (vSrc) vSrc.stop(); } catch (_) {}
-            try { if (nSrc) nSrc.stop(); } catch (_) {}
+            try { if (vSrc) vSrc.stop(); } catch (_) { }
+            try { if (nSrc) nSrc.stop(); } catch (_) { }
         }, 200);
     },
 
@@ -4792,7 +4808,7 @@ const VintageVinylEngine = {
                 bgm.pause();
                 isBgmOn = false;
                 if (typeof updateAudioButton === "function") updateAudioButton();
-            } catch (_) {}
+            } catch (_) { }
         }
 
         const ctx = this._getCtx();
@@ -4930,12 +4946,12 @@ function ensureSecretRoomUI() {
         shell.className = "secret-room-shell";
         shell.innerHTML = `
             <div class="secret-room-topbar">
-                <span class="secret-room-title" id="secret-admin-trigger-room">游泉與畔的秘密基地</span>
+                <span class="secret-room-title" id="secret-admin-trigger-room">我們的家</span>
                 <div class="secret-room-top-actions" id="secret-room-top-actions"></div>
             </div>
             <div id="secret-room-stage-wrap" class="secret-room-stage-wrap">
                 <div id="secret-room-stage" class="secret-room-stage">
-                    <img src="assets/secret_room_bg.jpg?v=20261220_170000" alt="秘密房間" class="secret-room-bg-img" draggable="false" />
+                    <img src="assets/secret_room_bg.jpg?v=20261220_170000" alt="我們的家" class="secret-room-bg-img" draggable="false" />
                     <div class="secret-room-veil"></div>
                     ${ROOM_HOTSPOTS.map(h => `
                         <button type="button"
@@ -4946,7 +4962,7 @@ function ensureSecretRoomUI() {
                                 aria-label="${h.label}">
                             <span class="room-hotspot-icon">${h.icon}</span>
                             <span class="room-hotspot-label">${h.label}</span>
-                            <span id="room-hotspot-sub-${h.id}" class="room-hotspot-sub"></span>
+                            ${h.id === "bouquet" ? `<span id="room-hotspot-sub-bouquet" class="room-hotspot-sub"></span>` : ""}
                             ${h.id === "letter" ? `<span id="room-hotspot-letter-badge" class="room-hotspot-badge hidden"></span>` : ""}
                         </button>
                     `).join("")}
@@ -4975,7 +4991,7 @@ function ensureSecretRoomUI() {
             pwModal.innerHTML = `
                 <div class="room-modal-card room-photowall-card" onclick="event.stopPropagation()">
                     <div class="room-modal-head">
-                        <h3>🖼️ 記憶照片牆</h3>
+                        <h3>🖼️ 我們的回憶</h3>
                         <button type="button" class="lightbox-close-btn" style="position:static;" onclick="closeSecretRoomModal('room-photowall-modal')" aria-label="關閉">&times;</button>
                     </div>
                     <div class="room-photowall-scroll" id="room-photowall-scroll"></div>
@@ -5072,7 +5088,7 @@ function ensureSecretRoomUI() {
     }
 }
 
-window.closeSecretRoomModal = function(modalId) {
+window.closeSecretRoomModal = function (modalId) {
     const el = document.getElementById(modalId);
     if (el) el.classList.add("hidden");
     if (modalId === "room-vinyl-modal") {
@@ -5089,21 +5105,13 @@ function updateSecretRoomHotspotBadges(roomKey) {
     if (!resolvedKey) return;
 
     const cards = allData[resolvedKey] || [];
-    const photoCount = cards.filter(item => !isDefaultSampleCard(item) && item.type !== "letter" && item.type !== "room_config" && item.img).length;
     const letters = getRoomLetters(allData, resolvedKey, isYouquanAdminMode);
     const unreadCount = letters.filter(l => !l.opened).length;
     const cfg = getRoomConfig(cards);
     const bouquet = cfg.bouquetType ? getBouquetById(cfg.bouquetType) : null;
 
-    const setSub = (id, text) => {
-        const el = document.getElementById(`room-hotspot-sub-${id}`);
-        if (el) el.textContent = text;
-    };
-    setSub("photowall", `${photoCount} 張回憶`);
-    setSub("vinyl", `${cfg.voiceTracks.length} 段語音`);
-    setSub("bouquet", bouquet ? bouquet.name : "");
-    setSub("letter", unreadCount > 0 ? `${unreadCount} 封未讀` : `共 ${letters.length} 封`);
-    setSub("bell", "輕搖一下");
+    const bouquetSubEl = document.getElementById("room-hotspot-sub-bouquet");
+    if (bouquetSubEl) bouquetSubEl.textContent = bouquet ? bouquet.name : "";
 
     const badgeEl = document.getElementById("room-hotspot-letter-badge");
     if (badgeEl) {
@@ -5150,7 +5158,7 @@ function updateSecretRoomHotspotBadges(roomKey) {
     }
 }
 
-window.handleSecretRoomHotspot = function(hotspotId) {
+window.handleSecretRoomHotspot = function (hotspotId) {
     const roomKey = activeSecretKey;
     if (!roomKey) return;
 
@@ -5209,7 +5217,10 @@ function openRoomBouquetModal(roomKey) {
     const whisperEl = document.getElementById("bouquet-whisper-line");
     if (imgEl) imgEl.src = bouquet.img;
     if (nameEl) nameEl.textContent = bouquet.name;
-    if (meaningEl) meaningEl.textContent = `「${bouquet.meaning}」`;
+    if (meaningEl) {
+        meaningEl.textContent = "";
+        meaningEl.classList.add("hidden");
+    }
     if (noteEl) {
         noteEl.textContent = noteText;
         noteEl.classList.toggle("hidden", !noteText);
@@ -5230,7 +5241,7 @@ function openRoomBouquetModal(roomKey) {
     triggerBouquetPetalTap(true);
 }
 
-window.triggerBouquetPetalTap = function(silentWhisper = false) {
+window.triggerBouquetPetalTap = function (silentWhisper = false) {
     const roomKey = activeSecretKey;
     const allData = getMemoriesData();
     const cfg = getRoomConfig(allData[roomKey] || []);
@@ -5395,14 +5406,14 @@ function renderVinylTrackList() {
     `).join("");
 }
 
-window.selectAndPlayVinylTrack = async function(idx) {
+window.selectAndPlayVinylTrack = async function (idx) {
     if (!_vinylTracks[idx]) return;
     _vinylSelectedIdx = idx;
     renderVinylTrackList();
     await startVinylTrackPlayback(_vinylTracks[idx]);
 };
 
-window.toggleVinylPlayCurrent = async function() {
+window.toggleVinylPlayCurrent = async function () {
     if (VintageVinylEngine._isPlaying) {
         VintageVinylEngine.stop();
         updateVinylVisualState(false, 0, _vinylTracks[_vinylSelectedIdx]?.durationSec || 0);
@@ -5437,7 +5448,7 @@ async function startVinylTrackPlayback(track) {
 }
 
 // ── 後台小黑屋互動管理（鈴鐺歸零、花束切換、直接錄音／上傳）────
-window.resetRoomBellCount = function(key) {
+window.resetRoomBellCount = function (key) {
     if (!confirm(`確定要將房號「${key}」的思念鈴鐺次數歸零嗎？`)) return;
     const allData = getMemoriesData();
     if (!Array.isArray(allData[key])) return;
@@ -5452,7 +5463,7 @@ window.resetRoomBellCount = function(key) {
     showToast(`🔔 已將「${key}」的搖鈴次數歸零`);
 };
 
-window.updateRoomBouquetSetting = function(key) {
+window.updateRoomBouquetSetting = function (key) {
     const allData = getMemoriesData();
     if (!Array.isArray(allData[key])) return;
     syncVisibleRoomInputsIntoData(allData, key);
@@ -5503,7 +5514,7 @@ function getSupportedRecorderMime() {
     return "";
 }
 
-window.toggleRoomVoiceRecord = async function(key) {
+window.toggleRoomVoiceRecord = async function (key) {
     const recState = _roomVoiceRecorders[key];
     const btn = document.getElementById(`room-voice-rec-btn-${key}`);
 
@@ -5559,7 +5570,7 @@ window.toggleRoomVoiceRecord = async function(key) {
     }
 };
 
-window.handleRoomVoiceFileSelect = function(key, inputEl) {
+window.handleRoomVoiceFileSelect = function (key, inputEl) {
     const file = inputEl && inputEl.files && inputEl.files[0];
     if (!file) return;
     if (file.size > 7.5 * 1024 * 1024) {
@@ -5585,7 +5596,7 @@ window.handleRoomVoiceFileSelect = function(key, inputEl) {
     inputEl.value = "";
 };
 
-window.previewPendingVoice = async function(key) {
+window.previewPendingVoice = async function (key) {
     const pending = _roomVoicePendingBlobs[key];
     if (!pending) return;
     try {
@@ -5596,7 +5607,7 @@ window.previewPendingVoice = async function(key) {
     }
 };
 
-window.previewSavedVoiceTrack = async function(fileId, btnEl) {
+window.previewSavedVoiceTrack = async function (fileId, btnEl) {
     const orig = btnEl ? btnEl.textContent : "";
     if (VintageVinylEngine._isPlaying && VintageVinylEngine._activeKey === fileId) {
         VintageVinylEngine.stop();
@@ -5615,13 +5626,13 @@ window.previewSavedVoiceTrack = async function(fileId, btnEl) {
     }
 };
 
-window.cancelPendingVoice = function(key) {
+window.cancelPendingVoice = function (key) {
     VintageVinylEngine.stop();
     delete _roomVoicePendingBlobs[key];
     renderPendingVoiceBar(key);
 };
 
-window.uploadPendingVoiceToRoom = async function(key) {
+window.uploadPendingVoiceToRoom = async function (key) {
     const pending = _roomVoicePendingBlobs[key];
     if (!pending) return;
     const titleEl = document.getElementById(`room-voice-title-${key}`);
@@ -5648,7 +5659,7 @@ window.uploadPendingVoiceToRoom = async function(key) {
         });
         const ext = pending.mimeType.includes("mp4") ? "m4a"
             : (pending.mimeType.includes("mpeg") ? "mp3"
-            : (pending.mimeType.includes("ogg") ? "ogg" : "webm"));
+                : (pending.mimeType.includes("ogg") ? "ogg" : "webm"));
         const safeRoom = String(key || "room").replace(/[^a-zA-Z0-9_-]/g, "") || "room";
         const filename = `${safeRoom}_voice_${Date.now()}.${ext}`;
 
@@ -5693,7 +5704,7 @@ window.uploadPendingVoiceToRoom = async function(key) {
     }
 };
 
-window.deleteRoomVoiceTrack = function(key, trackId) {
+window.deleteRoomVoiceTrack = function (key, trackId) {
     if (!confirm("確定從這間房的唱片機移除這段語音嗎？")) return;
     const allData = getMemoriesData();
     if (!Array.isArray(allData[key])) return;

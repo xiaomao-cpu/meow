@@ -2032,7 +2032,7 @@ body.secret-room-locked .secret-pan-screen {
     position: absolute;
     transform: translate(-50%, -50%);
     min-width: 112px;
-    max-width: 44%;
+    max-width: 46%;
     padding: 10px 14px;
     border-radius: 16px;
     background: rgba(255, 251, 245, 0.78);
@@ -2070,7 +2070,9 @@ body.secret-room-locked .secret-pan-screen {
     font-size: 13px;
     font-weight: 700;
     color: #4d3527;
-    white-space: nowrap;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.4;
     letter-spacing: 0.6px;
 }
 
