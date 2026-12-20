@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=LXGW+WenKai+TC:wght@300;400;700&family=Liu+Jian+Mao+Cao&family=Long+Cang&family=Noto+Serif+TC:wght@400;600;700;900&family=Zhi+Mang+Xing&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261213_145500">
+    <link rel="stylesheet" href="style.css?v=20261220_161500">
     <style>
         body {
             background-color: var(--bg-color, #F4F1ED);
@@ -99,6 +99,27 @@
                 </div>
             </div>
 
+            <!-- 節日自動寄信排程管理區塊 -->
+            <details id="admin-holiday-section" class="holiday-admin-section">
+                <summary class="holiday-admin-summary">
+                    <div class="holiday-summary-left">
+                        <span class="collapse-icon">▼</span>
+                        <strong>🎄 節日自動寄信排程</strong>
+                        <span id="admin-holiday-summary-badge" class="holiday-summary-badge">載入中...</span>
+                    </div>
+                </summary>
+                <div class="holiday-admin-body">
+                    <p class="holiday-admin-desc">
+                        到達指定台灣時間（UTC+8）後，系統會在玩家進入房間或後台開啟時自動派發節日信並亮起未讀紅點；若額外更新 GAS 每日觸發器，還能免開網頁自動派發並寄送 Email 提醒。可用 <code>{name}</code> 自動帶入各房玩家暱稱，並依該房設定切換男版／女版游泉內文。
+                    </p>
+                    <div class="holiday-toolbar">
+                        <button type="button" class="btn-sm holiday-btn-primary" onclick="addHolidaySchedule()">➕ 新增節日排程</button>
+                        <button type="button" class="btn-sm" onclick="runDueHolidayCheckManual()">🚀 立即檢查到期排程</button>
+                    </div>
+                    <div id="admin-holiday-list" class="holiday-list"></div>
+                </div>
+            </details>
+
             <!-- 高級工具列（折疊或次要） -->
             <div style="margin-top: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted);">
                 <span id="admin-cloud-status-text">☁️ 雲端自動同步中</span>
@@ -127,7 +148,7 @@
         </div>
     </div>
 
-    <script src="script.js?v=20261213_145500"></script>
+    <script src="script.js?v=20261220_161500"></script>
     <script>
         document.addEventListener("DOMContentLoaded", () => {
             // 直接開啟後台，不需要密碼驗證

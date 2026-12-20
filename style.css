@@ -1527,3 +1527,277 @@ summary.edit-key-title::-webkit-details-marker {
     color: #1a0e0d;
     letter-spacing: 1px;
 }
+
+/* ── 節日自動寄信排程與房間個人化樣式 ────────────────────── */
+.holiday-admin-section {
+    margin-top: 10px;
+    background: rgba(255, 250, 240, 0.72);
+    border: 1px solid rgba(182, 139, 74, 0.45);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.holiday-admin-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    cursor: pointer;
+    list-style: none;
+    background: rgba(182, 139, 74, 0.12);
+    color: var(--deep, #5a3d2b);
+    font-size: 13px;
+    user-select: none;
+}
+
+.holiday-admin-summary::-webkit-details-marker {
+    display: none;
+}
+
+.holiday-admin-section[open] > .holiday-admin-summary .collapse-icon {
+    transform: rotate(0deg);
+}
+
+.holiday-admin-section:not([open]) > .holiday-admin-summary .collapse-icon {
+    transform: rotate(-90deg);
+}
+
+.holiday-summary-left {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.holiday-summary-badge {
+    font-size: 11px;
+    font-weight: 600;
+    color: #7b4e1e;
+    background: rgba(255, 252, 245, 0.9);
+    border: 1px solid rgba(182, 139, 74, 0.35);
+    border-radius: 999px;
+    padding: 2px 8px;
+}
+
+.holiday-admin-body {
+    padding: 12px;
+    border-top: 1px dashed rgba(182, 139, 74, 0.35);
+}
+
+.holiday-admin-desc {
+    margin: 0 0 10px 0;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #5c4637;
+}
+
+.holiday-admin-desc code,
+.holiday-field code,
+.room-pf-field code {
+    background: rgba(182, 139, 74, 0.16);
+    padding: 1px 4px;
+    border-radius: 4px;
+    font-size: 11px;
+    color: #5a3d2b;
+}
+
+.holiday-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.holiday-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.holiday-card {
+    background: #fffdf8;
+    border: 1px solid rgba(182, 139, 74, 0.4);
+    border-radius: 8px;
+    padding: 12px;
+    box-shadow: 0 2px 6px rgba(90, 61, 43, 0.06);
+}
+
+.holiday-card.is-disabled {
+    opacity: 0.72;
+    background: #f7f4ee;
+}
+
+.holiday-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed var(--line);
+}
+
+.holiday-toggle-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--deep, #5a3d2b);
+}
+
+.holiday-next-pill {
+    font-size: 11px;
+    color: #6b5342;
+    background: rgba(182, 139, 74, 0.12);
+    padding: 2px 8px;
+    border-radius: 999px;
+}
+
+.holiday-card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 8px;
+    margin-bottom: 10px;
+    align-items: end;
+}
+
+.holiday-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    color: #5a3d2b;
+    font-weight: 600;
+}
+
+.holiday-field input[type="text"],
+.holiday-field input[type="email"],
+.holiday-field input[type="date"],
+.holiday-field input[type="time"],
+.holiday-field select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 6px 8px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #fff;
+    font-size: 13px;
+    color: var(--ink);
+    font-weight: 400;
+}
+
+.holiday-check-field {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    padding-bottom: 7px;
+    cursor: pointer;
+}
+
+.holiday-textareas {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+@media (min-width: 720px) {
+    .holiday-textareas {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.holiday-textareas textarea {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.55;
+    resize: vertical;
+}
+
+.holiday-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: flex-end;
+}
+
+.holiday-btn-primary {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #fff;
+}
+
+.holiday-btn-primary:hover {
+    background: #9f7539;
+    border-color: #9f7539;
+    color: #fff;
+}
+
+.holiday-letter-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    color: #7b4e1e;
+    background: rgba(197, 160, 89, 0.18);
+    border: 1px solid rgba(182, 139, 74, 0.4);
+    border-radius: 999px;
+    padding: 1px 7px;
+}
+
+.room-personalization-bar {
+    margin-bottom: 10px;
+    padding: 9px 10px;
+    background: rgba(197, 160, 89, 0.08);
+    border: 1px solid rgba(182, 139, 74, 0.32);
+    border-radius: 6px;
+    font-size: 12px;
+}
+
+.room-personalization-title {
+    font-weight: 700;
+    color: var(--deep, #5a3d2b);
+    margin-bottom: 7px;
+}
+
+.room-personalization-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
+    align-items: end;
+}
+
+.room-pf-field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 11px;
+    color: #5c4637;
+    font-weight: 600;
+}
+
+.room-pf-field input,
+.room-pf-field select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 5px 7px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: #fff;
+    font-size: 12px;
+    color: var(--ink);
+    font-weight: 400;
+}
+
+.room-pf-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding-bottom: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--deep, #5a3d2b);
+    cursor: pointer;
+}
