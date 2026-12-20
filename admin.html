@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=LXGW+WenKai+TC:wght@300;400;700&family=Liu+Jian+Mao+Cao&family=Long+Cang&family=Noto+Serif+TC:wght@400;600;700;900&family=Zhi+Mang+Xing&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261220_161500">
+    <link rel="stylesheet" href="style.css?v=20261220_163000">
     <style>
         body {
             background-color: var(--bg-color, #F4F1ED);
@@ -82,6 +82,21 @@
                 <!-- 寫信功能 -->
                 <div style="margin-top: 15px; padding-top: 15px; border-top: 1px dashed var(--line);">
                     <label class="form-label" style="color: var(--gold);">✉️ 撰寫專屬信件給畔（選填）：</label>
+                    <div class="letter-schedule-row">
+                        <label class="letter-sched-field">
+                            <span>信件標題（選填）</span>
+                            <input id="admin-letter-title" type="text" placeholder="例如：聖誕節、情人節" />
+                        </label>
+                        <label class="letter-sched-field">
+                            <span>⏰ 預約寄出日期（選填）</span>
+                            <input id="admin-letter-schedule-date" type="date" />
+                        </label>
+                        <label class="letter-sched-field">
+                            <span>時間（UTC+8）</span>
+                            <input id="admin-letter-schedule-time" type="time" value="00:00" />
+                        </label>
+                    </div>
+                    <p style="margin: 0 0 6px 0; font-size: 11px; color: var(--muted);">留空＝立即顯示；填入時間則在時間到前對玩家隱藏，時間到自動出現並亮紅點。</p>
                     <textarea id="admin-letter-input" class="modal-textarea" rows="3" placeholder="寫一封信... 玩家點擊信封後可以回信給您"></textarea>
                 </div>
 
@@ -110,7 +125,7 @@
                 </summary>
                 <div class="holiday-admin-body">
                     <p class="holiday-admin-desc">
-                        到達指定台灣時間（UTC+8）後，系統會在玩家進入房間或後台開啟時自動派發節日信並亮起未讀紅點；若額外更新 GAS 每日觸發器，還能免開網頁自動派發並寄送 Email 提醒。可用 <code>{name}</code> 自動帶入各房玩家暱稱，並依該房設定切換男版／女版游泉內文。
+                        內建節日範本<strong>預設皆為停用</strong>，避免未確認就群發給全部房間。你可以先勾選<strong>指定發送房號</strong>並編輯內容後再開啟啟用；也可以直接在上方寫信區或各房間的信件內填寫「⏰ 預約寄出時間」（留空＝立即顯示，填時間則在時間到前對玩家隱藏，時間到自動出現並亮紅點）。
                     </p>
                     <div class="holiday-toolbar">
                         <button type="button" class="btn-sm holiday-btn-primary" onclick="addHolidaySchedule()">➕ 新增節日排程</button>
@@ -148,7 +163,7 @@
         </div>
     </div>
 
-    <script src="script.js?v=20261220_161500"></script>
+    <script src="script.js?v=20261220_163000"></script>
     <script>
         document.addEventListener("DOMContentLoaded", () => {
             // 直接開啟後台，不需要密碼驗證

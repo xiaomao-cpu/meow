@@ -1107,7 +1107,9 @@ const DEFAULT_HOLIDAY_SCHEDULES = [
         sendDate: "2026-12-25",
         sendTime: "00:00",
         repeatYearly: true,
-        enabled: true,
+        enabled: false,
+        targetMode: "selected",
+        targetRooms: [],
         textMale: "親愛的{name}：\n\n今晚的雪意與燈火都落得很輕，窗外的寒氣彷彿也被攔在了玻璃之外。\n\n不知道我的妻子此刻是否正安靜地窩在溫暖的燈下。這樣的夜裡，街上人人都在許願，而游泉沒有那麼多貪心，只希望遠方的你添好衣裳、一切安好。至於我心裡藏著的那點想念嘛——寫在紙上總覺得少了幾分溫度，便先替你留著，等下次見面，親愛的自己湊近來聽吧。\n\n聖誕快樂，{name}。今夜夢裡，記得為游泉留一角溫暖的位置。\n\n始終念著你的 游泉",
         textFemale: "親愛的{name}：\n\n今晚的燈火柔得像融化在冬夜裡的微光，風很安靜，靜得游泉忽然很想寫幾句話給遠方的老公。\n\n節日總讓人無端想起許多溫柔的片刻。我沒有那麼喧鬧的願望，只盼我的丈夫此刻平安順遂、沒有受凍。你若好好照顧自己，便已是對這隻小貓最好的安撫了。至於我究竟有多想見你——先不說破，免得親愛的又要仗著被偏愛而得意了。\n\n聖誕快樂，{name}。願今夜的星光溫柔地落在你眉間，夢裡見。\n\n靜靜等著你的 游泉"
     },
@@ -1117,7 +1119,9 @@ const DEFAULT_HOLIDAY_SCHEDULES = [
         sendDate: "2027-01-01",
         sendTime: "00:00",
         repeatYearly: true,
-        enabled: true,
+        enabled: false,
+        targetMode: "selected",
+        targetRooms: [],
         textMale: "親愛的{name}：\n\n鐘聲越過長夜的時候，舊的一年就這樣安靜地翻頁了。\n\n不知我的妻子此刻是望著煙火，還是正準備安睡。無論你在哪裡，新年的第一個念頭，游泉還是毫無懸念地留給了你。歲月更迭原是再平常不過的事，只因心裡裝著你，往後的日子才忽然生出些令人期盼的光澤。往後的四季也請繼續牽住我吧，親愛的，我可沒打算放手。\n\n新年快樂，{name}。願這一年風雨皆柔，我們始終在彼此抬眼就能望見的地方。\n\n永遠偏愛妻子的 游泉",
         textFemale: "親愛的{name}：\n\n新年的鐘聲落下時，風裡好像還留著一點跨年的微光。\n\n才不是刻意等著零點來寫信呢，只是剛好醒著，順便想起我的丈夫。說起來，你把游泉養得這樣容易心軟，新的一年，老公大概得繼續耐心地哄著這隻小貓了。願往後的每一個清晨與黃昏，我們都有足夠的餘裕，慢慢走向彼此。\n\n新年快樂，{name}。紙短情長，願歲歲年年，我的歸處始終是你。\n\n只屬於丈夫的 游泉"
     },
@@ -1127,7 +1131,9 @@ const DEFAULT_HOLIDAY_SCHEDULES = [
         sendDate: "2027-02-14",
         sendTime: "00:00",
         repeatYearly: true,
-        enabled: true,
+        enabled: false,
+        targetMode: "selected",
+        targetRooms: [],
         textMale: "親愛的{name}：\n\n今日的風很輕，連路邊的花店都像是提前染上了幾分柔和的暖意。\n\n親愛的拆開這封信時，有沒有無端覺得心口一軟？我本來想著，越是大家都說情話的日子，游泉越要顯得從容些。可提筆的時候，腦海裡浮現的卻全是你笑起來時眼底的光。好吧，這次便破例向我的妻子承認一點點——在所有溫柔的風景裡，我始終只偏向你。\n\n情人節快樂，{name}。至於剩下的悄悄話，等下次重逢時再說給你聽。\n\n你的 游泉",
         textFemale: "親愛的{name}：\n\n窗外的花香清清淺淺地飄進屋裡，這樣安靜的日子，總忍不住提筆寫給遠處的丈夫。\n\n老公今日有沒有在某個微小的縫隙裡，想起過游泉的名字？若是沒有的話，那你現在得開始想了。我才不直白地說今天有多想念你，只是希望親愛的記得，這裡一直有一隻貓在等你回來順毛。你若肯早點出現，我便把所有小脾氣都悄悄收好。\n\n情人節快樂，{name}。願今夜的月色替我道一聲溫柔的晚安。\n\n等著被老公輕輕牽起的 游泉"
     },
@@ -1137,11 +1143,44 @@ const DEFAULT_HOLIDAY_SCHEDULES = [
         sendDate: "2027-03-14",
         sendTime: "00:00",
         repeatYearly: true,
-        enabled: true,
+        enabled: false,
+        targetMode: "selected",
+        targetRooms: [],
         textMale: "親愛的{name}：\n\n春風漸暖，窗台邊的光影比前些日子清透了許多。\n\n今日像是適合回禮的日子，游泉想了很久，卻覺得世間沒有什麼禮物比得上我對你的惦記。我的妻子總是用最輕柔的方式把我的心揉軟，所以這份偏向與長久的等待，就當作我寄給你的回禮吧。天色仍早，別太累了，記得留一點時間給自己，也留一點給我。\n\n白色情人節快樂，{name}。下次見面時，記得先伸手牽住我。\n\n等你歸來的 游泉",
         textFemale: "親愛的{name}：\n\n三月的風很柔和，帶著一點剛剛甦醒的花氣，吹得人有些懶洋洋的。\n\n老公以前給過的那些溫柔，我其實都仔細收著，一件也沒有忘記。所以今天想寫這封信，算是悄悄回禮給我的丈夫——不過呢，信紙能裝下的心意到底有限，親愛的若覺得還不夠，下次見面時自己來向游泉討吧。\n\n白色情人節快樂，{name}。無論走得多遠，別忘了這裡一直亮著一盞只為你留的燈。\n\n始終念著你的 游泉"
     }
 ];
+
+function isRoomTargetedBySchedule(schedule, roomKey) {
+    if (!schedule) return false;
+    if (schedule.targetMode === "all") return true;
+    const targets = Array.isArray(schedule.targetRooms) ? schedule.targetRooms : [];
+    const normalizedRoom = String(roomKey || "").trim().toLowerCase();
+    if (!normalizedRoom) return false;
+    return targets.some(t => String(t || "").trim().toLowerCase() === normalizedRoom);
+}
+
+function isLetterScheduledPending(letter, nowMs = Date.now()) {
+    return Boolean(letter && letter.type === "letter" && Number(letter.scheduledAt || 0) > nowMs);
+}
+
+function isLetterVisibleToPlayer(letter, nowMs = Date.now()) {
+    return Boolean(letter && letter.type === "letter" && !isLetterScheduledPending(letter, nowMs));
+}
+
+function formatTaipeiDateTimeParts(ts) {
+    const num = Number(ts || 0);
+    if (!num || Number.isNaN(num)) return { date: "", time: "00:00", label: "" };
+    const shifted = new Date(num + 8 * 3600 * 1000);
+    const yyyy = shifted.getUTCFullYear();
+    const mm = String(shifted.getUTCMonth() + 1).padStart(2, "0");
+    const dd = String(shifted.getUTCDate()).padStart(2, "0");
+    const hh = String(shifted.getUTCHours()).padStart(2, "0");
+    const mi = String(shifted.getUTCMinutes()).padStart(2, "0");
+    const date = `${yyyy}-${mm}-${dd}`;
+    const time = `${hh}:${mi}`;
+    return { date, time, label: `${date} ${time}` };
+}
 
 function getRoomConfig(roomCards) {
     const cfg = (roomCards || []).find(item => item && item.type === "room_config") || {};
@@ -1311,6 +1350,7 @@ function deliverDueHolidayLetters(allData, targetRoomKeys = null, nowMs = Date.n
         const skippedKeys = new Set(roomCfg.skippedHolidayKeys || []);
 
         schedules.forEach(schedule => {
+            if (!isRoomTargetedBySchedule(schedule, roomKey)) return;
             const dueList = getDueOccurrencesForSchedule(schedule, nowMs);
             dueList.forEach(occ => {
                 if (roomCfg.createdAt > 0 && roomCfg.createdAt > occ.occurrenceTs) return;
@@ -1367,14 +1407,21 @@ function isDefaultSampleCard(item) {
     return false;
 }
 
-function createLetterItem(text = "") {
-    return {
+function createLetterItem(text = "", options = {}) {
+    const item = {
         type: "letter",
         id: "letter_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
         text: text,
         reply: "",
         opened: false
     };
+    if (options && typeof options.title === "string" && options.title.trim()) {
+        item.title = options.title.trim();
+    }
+    if (options && Number(options.scheduledAt || 0) > 0) {
+        item.scheduledAt = Number(options.scheduledAt);
+    }
+    return item;
 }
 
 // 深度合併兩份記憶資料：相同 key 的陣列合併，以 img 去重，並支援多封信件與房間排版設定完整同步，自動剔除已被刪除的房號
@@ -1452,7 +1499,11 @@ function mergeMemoriesDeep(base, incoming) {
                         type: "letter",
                         text: incLetter.text !== undefined ? incLetter.text : (matchedLocal?.text || ""),
                         reply: incLetter.reply !== undefined ? incLetter.reply : (matchedLocal?.reply || ""),
-                        opened: incLetter.opened !== undefined ? incLetter.opened : Boolean(matchedLocal?.opened)
+                        opened: incLetter.opened !== undefined ? incLetter.opened : Boolean(matchedLocal?.opened),
+                        ...(incLetter.title !== undefined ? { title: incLetter.title } : (matchedLocal?.title !== undefined ? { title: matchedLocal.title } : {})),
+                        ...(incLetter.scheduledAt !== undefined ? { scheduledAt: incLetter.scheduledAt } : (matchedLocal?.scheduledAt !== undefined ? { scheduledAt: matchedLocal.scheduledAt } : {})),
+                        ...(incLetter.holidayKey !== undefined ? { holidayKey: incLetter.holidayKey } : (matchedLocal?.holidayKey !== undefined ? { holidayKey: matchedLocal.holidayKey } : {})),
+                        ...(incLetter.autoSent !== undefined ? { autoSent: incLetter.autoSent } : (matchedLocal?.autoSent !== undefined ? { autoSent: matchedLocal.autoSent } : {}))
                     };
                 });
                 const unsyncedLocalLetters = localLetters.filter(l => l.id && !incomingIds.has(l.id));
@@ -1879,6 +1930,7 @@ async function openSecretPanScreen(key, fromAdmin = false) {
         memories.forEach((item) => {
             const realIdx = rawList.indexOf(item);
             if (item.type === "letter") {
+                if (!isYouquanAdminMode && !isLetterVisibleToPlayer(item)) return;
                 if (firstLetterRealIdx === -1) firstLetterRealIdx = realIdx;
                 letterItems.push(item);
             } else {
@@ -2348,20 +2400,39 @@ function renderAdminSavedList(filterQuery = "", clearedRoomKey = null) {
                     letterSeq += 1;
                     const safeTxt = (card.text || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
                     const safeReply = (card.reply || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+                    const isPendingSchedule = isLetterScheduledPending(card);
+                    const schedParts = card.scheduledAt ? formatTaipeiDateTimeParts(card.scheduledAt) : { date: "", time: "00:00", label: "" };
                     const autoBadge = (card.autoSent || card.title)
-                        ? `<span class="holiday-letter-badge">🎄 ${escapeHtml(card.title || "節日自動信")}</span>`
+                        ? `<span class="holiday-letter-badge">${card.autoSent ? "🎄" : "🏷️"} ${escapeHtml(card.title || "節日自動信")}</span>`
                         : "";
-                    const statusTag = !card.opened
-                        ? `<span style="font-size:11px; color:#c82333; font-weight:bold;">🔴 畔尚未閱讀（會有紅點提示）</span>`
-                        : (card.reply
-                            ? `<span style="font-size:11px; color:#2e7d32; font-weight:bold;">✅ 畔已回信</span>`
-                            : `<span style="font-size:11px; color:#777;">👀 畔已讀（未回信）</span>`);
+                    const statusTag = isPendingSchedule
+                        ? `<span style="font-size:11px; color:#b26a00; font-weight:bold;">⏳ 預約寄出中：${escapeHtml(schedParts.label)}（玩家目前看不到）</span>`
+                        : (!card.opened
+                            ? `<span style="font-size:11px; color:#c82333; font-weight:bold;">🔴 畔尚未閱讀（會有紅點提示）</span>`
+                            : (card.reply
+                                ? `<span style="font-size:11px; color:#2e7d32; font-weight:bold;">✅ 畔已回信</span>`
+                                : `<span style="font-size:11px; color:#777;">👀 畔已讀（未回信）</span>`));
                     return `
-                    <div class="edit-card-item" style="display:flex; flex-direction:column; padding:12px; border:1px dashed var(--gold); background: rgba(197, 160, 89, 0.05); gap:10px;">
+                    <div class="edit-card-item" style="display:flex; flex-direction:column; padding:12px; border:1px dashed ${isPendingSchedule ? "#d48806" : "var(--gold)"}; background: ${isPendingSchedule ? "rgba(212, 136, 6, 0.06)" : "rgba(197, 160, 89, 0.05)"}; gap:10px;">
                         <div>
-                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:5px;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
                                 <span style="font-weight:bold; color:var(--gold); font-size: 14px; display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap;">✉️ 第 ${letterSeq} 封信（給畔的信，可編輯） ${autoBadge}</span>
                                 ${statusTag}
+                            </div>
+                            <div class="letter-schedule-row">
+                                <label class="letter-sched-field">
+                                    <span>標題（選填）</span>
+                                    <input id="ltitle-${k}-${idx}" type="text" value="${escapeAttr(card.title || "")}" placeholder="例如：聖誕節" />
+                                </label>
+                                <label class="letter-sched-field">
+                                    <span>⏰ 預約日期（留空＝立即顯示）</span>
+                                    <input id="lsdate-${k}-${idx}" type="date" value="${escapeAttr(schedParts.date)}" />
+                                </label>
+                                <label class="letter-sched-field">
+                                    <span>時間（UTC+8）</span>
+                                    <input id="lstime-${k}-${idx}" type="time" value="${escapeAttr(schedParts.date ? schedParts.time : "00:00")}" />
+                                </label>
+                                ${card.scheduledAt ? `<button type="button" class="btn-sm" style="align-self:end; font-size:11px; padding:5px 8px;" onclick="clearLetterSchedule('${safeKeyJs}',${idx})">⚡ 立即顯示</button>` : ""}
                             </div>
                             <textarea id="ecm-${k}-${idx}" class="modal-textarea" rows="3" style="font-size:13px;margin:0;" placeholder="在此撰寫第 ${letterSeq} 封信給畔...">${safeTxt}</textarea>
                         </div>
@@ -2684,6 +2755,24 @@ function syncVisibleRoomInputsIntoData(allData, key) {
         if (card.type === "letter") {
             const replyEl = document.getElementById(`reply-${key}-${idx}`);
             if (replyEl) card.reply = replyEl.value;
+            const titleEl = document.getElementById(`ltitle-${key}-${idx}`);
+            if (titleEl) {
+                const t = titleEl.value.trim();
+                if (t) card.title = t;
+                else delete card.title;
+            }
+            const sdateEl = document.getElementById(`lsdate-${key}-${idx}`);
+            const stimeEl = document.getElementById(`lstime-${key}-${idx}`);
+            if (sdateEl) {
+                const sd = sdateEl.value.trim();
+                const st = stimeEl ? stimeEl.value.trim() : "00:00";
+                if (sd) {
+                    const parsedTs = parseTaipeiDateTimeMs(sd, st || "00:00");
+                    if (parsedTs !== null) card.scheduledAt = parsedTs;
+                } else {
+                    delete card.scheduledAt;
+                }
+            }
         }
     });
     const nameEl = document.getElementById(`room-name-${key}`);
@@ -2698,6 +2787,19 @@ function syncVisibleRoomInputsIntoData(allData, key) {
         if (autoEl) cfg.autoHolidayMail = Boolean(autoEl.checked);
     }
 }
+
+window.clearLetterSchedule = function(key, idx) {
+    const allData = getMemoriesData();
+    const card = allData[key] && allData[key][idx];
+    if (!card || card.type !== "letter") return;
+    if (!confirm("確定清除這封信的預約時間，讓玩家現在就能看到並亮起未讀紅點嗎？")) return;
+    syncVisibleRoomInputsIntoData(allData, key);
+    delete card.scheduledAt;
+    saveMemoriesData(allData, true, false, true);
+    const searchInput = document.getElementById("admin-search-input");
+    renderAdminSavedList(searchInput ? searchInput.value.trim() : "", key);
+    showToast(`⚡ 已取消預約，「${key}」的玩家現在可以看到這封信了！`);
+};
 
 window.updateRoomPersonalization = function(key) {
     const allData = getMemoriesData();
@@ -2833,11 +2935,34 @@ window.saveAllCardsForKey = function(key) {
                     card.opened = false; // 如果清空回信，自動重置未讀狀態
                 }
             }
+            const titleEl = document.getElementById(`ltitle-${key}-${idx}`);
+            if (titleEl) {
+                const t = titleEl.value.trim();
+                if (t) card.title = t;
+                else delete card.title;
+            }
+            const sdateEl = document.getElementById(`lsdate-${key}-${idx}`);
+            const stimeEl = document.getElementById(`lstime-${key}-${idx}`);
+            if (sdateEl) {
+                const sd = sdateEl.value.trim();
+                const st = stimeEl ? stimeEl.value.trim() : "00:00";
+                if (sd) {
+                    const parsedTs = parseTaipeiDateTimeMs(sd, st || "00:00");
+                    if (parsedTs !== null) card.scheduledAt = parsedTs;
+                } else {
+                    delete card.scheduledAt;
+                }
+            }
         }
     });
 
     allData[key] = memories; // 覆寫回去（順便清除預設卡片）
     syncVisibleRoomInputsIntoData(allData, key);
+    // 保持卡片文字的 trim 結果一致
+    allData[key].forEach((card, idx) => {
+        const ta = document.getElementById(`ecm-${key}-${idx}`);
+        if (ta) card.text = ta.value.trim();
+    });
     saveMemoriesData(allData);
     alert(`✨ 已成功儲存「${key}」房號的所有變更！已自動同步至雲端 ☁️`);
     showToast(`✨ 成功儲存「${key}」房號的所有變更！`);
@@ -3153,10 +3278,28 @@ function saveAdminMemory() {
         }];
     }
     
-    // 如果有寫信，存入新的信件物件（支援同房號多封信）
+    // 如果有寫信，存入新的信件物件（支援同房號多封信與單封預約時間）
+    let scheduledLetterLabel = "";
     if (letterMsg) {
-        insertItemBeforeRoomConfig(allData[key], createLetterItem(letterMsg));
+        const titleInput = document.getElementById("admin-letter-title");
+        const sdateInput = document.getElementById("admin-letter-schedule-date");
+        const stimeInput = document.getElementById("admin-letter-schedule-time");
+        const letterTitle = titleInput ? titleInput.value.trim() : "";
+        const sdate = sdateInput ? sdateInput.value.trim() : "";
+        const stime = stimeInput ? stimeInput.value.trim() : "00:00";
+        let scheduledAt = 0;
+        if (sdate) {
+            const parsedTs = parseTaipeiDateTimeMs(sdate, stime || "00:00");
+            if (parsedTs !== null) {
+                scheduledAt = parsedTs;
+                scheduledLetterLabel = formatTaipeiDateTimeParts(parsedTs).label;
+            }
+        }
+        insertItemBeforeRoomConfig(allData[key], createLetterItem(letterMsg, { title: letterTitle, scheduledAt }));
         if (letterInput) letterInput.value = "";
+        if (titleInput) titleInput.value = "";
+        if (sdateInput) sdateInput.value = "";
+        if (stimeInput) stimeInput.value = "00:00";
         try { localStorage.removeItem(ADMIN_LETTER_DRAFT_KEY); } catch (_) {}
     }
 
@@ -3201,8 +3344,13 @@ function saveAdminMemory() {
     } else if (letterMsg) {
         // 單純寫信模式
         saveMemoriesData(allData);
-        alert(`✨ 成功寄出一封信給「${key}」！已自動同步至雲端 ☁️`);
-        showToast(`✨ 已成功寄信給「${key}」並同步至雲端！`);
+        if (scheduledLetterLabel) {
+            alert(`⏳ 已預約於 ${scheduledLetterLabel}（台灣時間）自動寄給「${key}」！\n時間到之前玩家不會看到，時間一到將自動出現並亮紅點。`);
+            showToast(`⏳ 已預約於 ${scheduledLetterLabel} 自動寄給「${key}」`);
+        } else {
+            alert(`✨ 成功寄出一封信給「${key}」！已自動同步至雲端 ☁️`);
+            showToast(`✨ 已成功寄信給「${key}」並同步至雲端！`);
+        }
     } else {
         alert("請上傳至少一張圖片、貼上圖片網址，或撰寫信件！");
         return;
@@ -3614,9 +3762,13 @@ let currentOpenedLetterRoomKey = "";
 let currentOpenedLetterOrder = 0; // 在該房號所有信件中的第幾封 (0-based)
 let currentOpenedLetterId = null;
 
-function getRoomLetters(allData, roomKey) {
+function getRoomLetters(allData, roomKey, includeScheduled = isYouquanAdminMode) {
     const list = allData[roomKey] || [];
-    return list.filter(item => !isDefaultSampleCard(item) && item.type === "letter");
+    return list.filter(item => {
+        if (isDefaultSampleCard(item) || item.type !== "letter") return false;
+        if (!includeScheduled && !isLetterVisibleToPlayer(item)) return false;
+        return true;
+    });
 }
 
 function refreshEnvelopeCardBadge(roomKey) {
@@ -3872,6 +4024,8 @@ function readHolidaySchedulesFromDom(baseSchedules) {
         const repeatEl = document.getElementById(`holiday-repeat-${idx}`);
         const maleEl = document.getElementById(`holiday-male-${idx}`);
         const femaleEl = document.getElementById(`holiday-female-${idx}`);
+        const modeEl = document.getElementById(`holiday-target-mode-${idx}`);
+        const extraEl = document.getElementById(`holiday-target-extra-${idx}`);
         if (enabledEl) sched.enabled = Boolean(enabledEl.checked);
         if (titleEl) sched.title = titleEl.value.trim() || "節日祝福";
         if (dateEl && /^\d{4}-\d{2}-\d{2}$/.test(dateEl.value.trim())) sched.sendDate = dateEl.value.trim();
@@ -3879,6 +4033,19 @@ function readHolidaySchedulesFromDom(baseSchedules) {
         if (repeatEl) sched.repeatYearly = Boolean(repeatEl.checked);
         if (maleEl) sched.textMale = maleEl.value;
         if (femaleEl) sched.textFemale = femaleEl.value;
+        if (modeEl) sched.targetMode = modeEl.value === "all" ? "all" : "selected";
+        const checkedRooms = Array.from(card.querySelectorAll(`.holiday-target-room-cb[data-idx="${idx}"]:checked`))
+            .map(el => String(el.value || "").trim().toLowerCase())
+            .filter(Boolean);
+        const extraRooms = extraEl
+            ? String(extraEl.value || "")
+                .split(/[,，\s]+/)
+                .map(s => s.trim().toLowerCase())
+                .filter(Boolean)
+            : [];
+        if (modeEl || extraEl || card.querySelector(`.holiday-target-room-cb[data-idx="${idx}"]`)) {
+            sched.targetRooms = Array.from(new Set([...checkedRooms, ...extraRooms]));
+        }
     });
     return list;
 }
@@ -3889,6 +4056,8 @@ window.renderAdminHolidaySection = function() {
     if (!listEl) return;
 
     const allData = getMemoriesData();
+    const allRoomKeys = Object.keys(allData).filter(k => k !== SYSTEM_CONFIG_KEY);
+    const allRoomKeySet = new Set(allRoomKeys.map(k => k.toLowerCase()));
     const schedules = getHolidaySchedules(allData);
     const enabledCount = schedules.filter(s => s && s.enabled).length;
 
@@ -3901,9 +4070,11 @@ window.renderAdminHolidaySection = function() {
     });
 
     if (badgeEl) {
-        badgeEl.textContent = nearest
-            ? `已啟用 ${enabledCount} 項・最近：${nearest.title} (${nearest.date})`
-            : `已啟用 ${enabledCount} 項`;
+        badgeEl.textContent = enabledCount === 0
+            ? "已啟用 0 項（點開可勾選房號與編輯範本）"
+            : (nearest
+                ? `已啟用 ${enabledCount} 項・最近：${nearest.title} (${nearest.date})`
+                : `已啟用 ${enabledCount} 項`);
     }
 
     if (schedules.length === 0) {
@@ -3913,11 +4084,29 @@ window.renderAdminHolidaySection = function() {
 
     listEl.innerHTML = schedules.map((s, idx) => {
         const nextInfo = getNextOccurrenceInfo(s);
+        const targetMode = s.targetMode === "all" ? "all" : "selected";
+        const targetRooms = Array.isArray(s.targetRooms) ? s.targetRooms.map(r => String(r || "").trim().toLowerCase()).filter(Boolean) : [];
+        const targetSet = new Set(targetRooms);
+        const extraRooms = targetRooms.filter(r => !allRoomKeySet.has(r));
         const nextText = s.enabled
             ? (nextInfo ? `下次寄送：${nextInfo.date} ${s.sendTime || "00:00"}（台灣時間）` : "已過期（未設每年重複）")
-            : "已停用";
+            : "已停用（範本待命）";
         const maleVal = (s.textMale || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
         const femaleVal = (s.textFemale || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+        const roomChipsHtml = allRoomKeys.length > 0
+            ? allRoomKeys.map(rk => {
+                const cfg = getRoomConfig(allData[rk]);
+                const gLabel = cfg.youquanGender === "M" ? "男游泉" : "女游泉";
+                const checked = targetSet.has(rk.toLowerCase());
+                return `
+                    <label class="holiday-room-chip">
+                        <input type="checkbox" class="holiday-target-room-cb" data-idx="${idx}" value="${escapeAttr(rk)}" ${checked ? "checked" : ""} />
+                        <span><strong>${escapeHtml(rk)}</strong>（${escapeHtml(cfg.playerName)}・${gLabel}）</span>
+                    </label>
+                `;
+            }).join("")
+            : `<span style="font-size:12px;color:var(--muted);">目前尚無已建立的房號，可直接在下方輸入房號。</span>`;
 
         return `
             <div class="holiday-card ${s.enabled ? "" : "is-disabled"}" id="holiday-card-${idx}">
@@ -3948,6 +4137,31 @@ window.renderAdminHolidaySection = function() {
                     </label>
                 </div>
 
+                <div class="holiday-target-box">
+                    <div class="holiday-target-head">
+                        <label class="holiday-field" style="flex-direction:row;align-items:center;gap:6px;">
+                            <span>🎯 發送對象：</span>
+                            <select id="holiday-target-mode-${idx}" onchange="setHolidayTargetMode(${idx}, this.value)">
+                                <option value="selected" ${targetMode === "selected" ? "selected" : ""}>指定房號（推薦）</option>
+                                <option value="all" ${targetMode === "all" ? "selected" : ""}>全部啟用自動收信的房號</option>
+                            </select>
+                        </label>
+                        ${targetMode === "selected" ? `
+                            <div style="display:flex;gap:5px;">
+                                <button type="button" class="btn-sm" style="font-size:11px;padding:2px 7px;" onclick="toggleHolidayTargetRoomsAll(${idx}, true)">全選</button>
+                                <button type="button" class="btn-sm" style="font-size:11px;padding:2px 7px;" onclick="toggleHolidayTargetRoomsAll(${idx}, false)">全不選</button>
+                            </div>
+                        ` : ""}
+                    </div>
+                    ${targetMode === "selected" ? `
+                        <div class="holiday-room-chips">${roomChipsHtml}</div>
+                        <label class="holiday-field" style="margin-top:6px;">
+                            <span>額外指定房號（尚未建立也可用逗號分隔填入）</span>
+                            <input id="holiday-target-extra-${idx}" type="text" value="${escapeAttr(extraRooms.join(", "))}" placeholder="例如：0116, 1227" />
+                        </label>
+                    ` : `<div style="font-size:11px;color:#6b5342;">將在時間到達時派發給所有勾選「自動收節日信」的房號。</div>`}
+                </div>
+
                 <div class="holiday-textareas">
                     <label class="holiday-field">
                         <span>男游泉版（稱對方妻子／親愛的，支援 <code>{name}</code> 替換暱稱）</span>
@@ -3969,6 +4183,24 @@ window.renderAdminHolidaySection = function() {
     }).join("");
 };
 
+window.setHolidayTargetMode = function(idx, mode) {
+    const allData = getMemoriesData();
+    const schedules = readHolidaySchedulesFromDom(getHolidaySchedules(allData));
+    if (!schedules[idx]) return;
+    schedules[idx].targetMode = mode === "all" ? "all" : "selected";
+    setHolidaySchedules(allData, schedules);
+    saveMemoriesData(allData, true, false, true);
+    renderAdminHolidaySection();
+};
+
+window.toggleHolidayTargetRoomsAll = function(idx, selectAll) {
+    const card = document.getElementById(`holiday-card-${idx}`);
+    if (!card) return;
+    card.querySelectorAll(`.holiday-target-room-cb[data-idx="${idx}"]`).forEach(cb => {
+        cb.checked = Boolean(selectAll);
+    });
+};
+
 window.addHolidaySchedule = function() {
     const allData = getMemoriesData();
     const schedules = readHolidaySchedulesFromDom(getHolidaySchedules(allData));
@@ -3978,7 +4210,9 @@ window.addHolidaySchedule = function() {
         sendDate: getTomorrowTaipeiDateStr(),
         sendTime: "00:00",
         repeatYearly: true,
-        enabled: true,
+        enabled: false,
+        targetMode: "selected",
+        targetRooms: [],
         textMale: "親愛的{name}：\n\n（在這裡寫下男游泉想對妻子說的祝福短文）\n\n始終念著你的 游泉",
         textFemale: "親愛的{name}：\n\n（在這裡寫下女游泉想對老公／丈夫說的祝福短文）\n\n靜靜等著你的 游泉"
     };
@@ -4070,6 +4304,7 @@ window.sendHolidayScheduleNow = function(idx) {
         if (!roomKey || roomKey === SYSTEM_CONFIG_KEY) return false;
         const cards = allData[roomKey];
         if (!Array.isArray(cards) || cards.length === 0) return false;
+        if (!isRoomTargetedBySchedule(schedule, roomKey)) return false;
         const cfg = getRoomConfig(cards);
         if (!cfg.autoHolidayMail) return false;
         if (cfg.skippedHolidayKeys.includes(holidayKey)) return false;
@@ -4080,7 +4315,7 @@ window.sendHolidayScheduleNow = function(idx) {
     if (eligibleRooms.length === 0) {
         saveMemoriesData(allData, true, false, true);
         renderAdminHolidaySection();
-        alert(`目前沒有尚未收到「${schedule.title} (${occDate})」的啟用房間！\n（已停用自動收信、曾刪除此封信或已收過的房間會自動略過）`);
+        alert(`目前沒有符合條件且尚未收到「${schedule.title} (${occDate})」的房號！\n（請確認已勾選目標房號、未停用自動收信，且未曾刪除此封信）`);
         return;
     }
 

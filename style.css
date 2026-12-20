@@ -1801,3 +1801,77 @@ summary.edit-key-title::-webkit-details-marker {
     color: var(--deep, #5a3d2b);
     cursor: pointer;
 }
+
+.letter-schedule-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+    align-items: flex-end;
+}
+
+.letter-sched-field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 11px;
+    color: #5c4637;
+    font-weight: 600;
+    flex: 1 1 130px;
+    min-width: 110px;
+}
+
+.letter-sched-field input[type="text"],
+.letter-sched-field input[type="date"],
+.letter-sched-field input[type="time"] {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 5px 7px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: #fff;
+    font-size: 12px;
+    color: var(--ink);
+    font-weight: 400;
+}
+
+.holiday-target-box {
+    margin-bottom: 10px;
+    padding: 9px 10px;
+    background: rgba(182, 139, 74, 0.08);
+    border: 1px solid rgba(182, 139, 74, 0.3);
+    border-radius: 6px;
+}
+
+.holiday-target-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 7px;
+}
+
+.holiday-room-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.holiday-room-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: #fffdf8;
+    border: 1px solid rgba(182, 139, 74, 0.42);
+    font-size: 12px;
+    color: #4f3a2b;
+    cursor: pointer;
+    user-select: none;
+}
+
+.holiday-room-chip input {
+    margin: 0;
+}
