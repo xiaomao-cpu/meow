@@ -1247,6 +1247,14 @@ const DEFAULT_BELL_WHISPERS_MALE = [
     "剛才正準備寫信給你，你就先搖了鈴鐺——這算不算心有靈犀？"
 ].join("\n");
 
+const DEFAULT_BELL_WHISPERS_FEMALE = [
+    "聽見鈴聲了。寶寶這麼忽然的找我，是終於想起我了嗎？",
+    "我都偷偷記著數呢。親愛的下次回來時，記得好好摸摸我的頭。",
+    "這聲鈴響像夜裡的微風，輕輕一下，就讓房間沒那麼冷清了。",
+    "若是想我了，就多搖兩下也沒關係，我都聽得見呢。^^",
+    "別只是路過看看，留一會兒再走好不好？"
+].join("\n");
+
 function parseCustomWhisperLines(rawText, playerName = "畔") {
     const safeName = String(playerName || "畔").trim() || "畔";
     return String(rawText || "")
@@ -1285,7 +1293,7 @@ function getRoomConfig(roomCards) {
     const bellWhispersEdited = Boolean(cfg.bellWhispersEdited);
     const bellWhispers = bellWhispersEdited
         ? (typeof cfg.bellWhispers === "string" ? cfg.bellWhispers : "")
-        : (youquanGender === "M" ? DEFAULT_BELL_WHISPERS_MALE : "");
+        : (youquanGender === "M" ? DEFAULT_BELL_WHISPERS_MALE : DEFAULT_BELL_WHISPERS_FEMALE);
     const bouquetType = BOUQUET_CATALOG.some(b => b.id === cfg.bouquetType) ? cfg.bouquetType : "white_rose";
     const bouquetNote = typeof cfg.bouquetNote === "string" ? cfg.bouquetNote : "";
     const bouquetWhispers = typeof cfg.bouquetWhispers === "string" ? cfg.bouquetWhispers : "";
@@ -2986,7 +2994,7 @@ function syncVisibleRoomInputsIntoData(allData, key) {
         if (emailEl) cfg.playerEmail = emailEl.value.trim();
         if (autoEl) cfg.autoHolidayMail = Boolean(autoEl.checked);
         if (bellWhispersEl) {
-            const expectedDefault = cfg.youquanGender === "M" ? DEFAULT_BELL_WHISPERS_MALE : "";
+            const expectedDefault = cfg.youquanGender === "M" ? DEFAULT_BELL_WHISPERS_MALE : DEFAULT_BELL_WHISPERS_FEMALE;
             if (bellWhispersEl.value !== bellWhispersEl.defaultValue || bellWhispersEl.value !== expectedDefault) {
                 if (bellWhispersEl.value !== bellWhispersEl.defaultValue) {
                     cfg.bellWhispersEdited = true;
@@ -3039,7 +3047,7 @@ window.updateRoomPersonalization = function(key) {
     const cfg = ensureRoomConfig(allData[key]);
     if (!cfg.bellWhispersEdited) {
         const bellEl = document.getElementById(`room-bell-whispers-${key}`);
-        const nextVal = cfg.youquanGender === "M" ? DEFAULT_BELL_WHISPERS_MALE : "";
+        const nextVal = cfg.youquanGender === "M" ? DEFAULT_BELL_WHISPERS_MALE : DEFAULT_BELL_WHISPERS_FEMALE;
         if (bellEl) {
             bellEl.value = nextVal;
             bellEl.defaultValue = nextVal;
