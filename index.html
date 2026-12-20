@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,9 +9,12 @@
     <meta property="og:description" content="「犯下罪孽的你，渴望光明的你，哪個才是真正的你？」">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=LXGW+WenKai+TC:wght@300;400;700&family=Liu+Jian+Mao+Cao&family=Long+Cang&family=Noto+Serif+TC:wght@400;600;700;900&family=Zhi+Mang+Xing&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261220_172000">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=LXGW+WenKai+TC:wght@300;400;700&family=Liu+Jian+Mao+Cao&family=Long+Cang&family=Noto+Serif+TC:wght@400;600;700;900&family=Zhi+Mang+Xing&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=20261220_172500">
 </head>
+
 <body>
     <button id="audio-toggle" class="audio-toggle" type="button" aria-pressed="false">開啟 BGM</button>
 
@@ -22,7 +26,8 @@
         </section>
 
         <section id="briefing-screen" class="screen briefing-screen hidden">
-            <h2 class="briefing-title">歡迎來到<span class="glitch-word" data-text="墮落城">墮落城</span>.........<br>這裡是充滿信仰的烏托邦。：）</h2>
+            <h2 class="briefing-title">歡迎來到<span class="glitch-word"
+                    data-text="墮落城">墮落城</span>.........<br>這裡是充滿信仰的烏托邦。：）</h2>
             <div class="briefing-body">
                 <p>在踏入這座城邦之前，請先細細讀完以下幾句忠告：</p>
                 <p>在此地，任何荒誕與未知都可能悄然降臨，請懷抱一顆能承接一切的心踏足於此。<br>（您的心緒或許會如雲霄飛車般起起落落落落。）<br>不過別擔心，全程依舊洋溢著快樂的氛圍——應該。</p>
@@ -30,7 +35,8 @@
                 <p>此外，接下來的心測至關重要，請務必逐字審視後再作答。<br>您的每一個選擇，都關乎接下來的 8 個小時裡，您是否能笑著待到結束。</p>
                 <p>以上，若心存任何疑慮，歡迎隨時前來詢問。</p>
             </div>
-            <button id="briefing-continue-button" class="primary-button" type="button" onclick="enterIntroFromBriefing()">朕已閱，繼續！</button>
+            <button id="briefing-continue-button" class="primary-button" type="button"
+                onclick="enterIntroFromBriefing()">朕已閱，繼續！</button>
         </section>
 
         <section id="quiz-screen" class="screen quiz-screen hidden">
@@ -80,21 +86,27 @@
 
     <!-- 玩家收信與回信 Modal -->
     <div id="player-letter-modal" class="modal-overlay hidden" style="z-index: 10000;">
-        <div class="modal-card letter-card" style="max-width: 500px; background: #fffdf8; display: flex; flex-direction: column; max-height: 90vh; padding: 20px;">
+        <div class="modal-card letter-card"
+            style="max-width: 500px; background: #fffdf8; display: flex; flex-direction: column; max-height: 90vh; padding: 20px;">
             <h3 style="margin-bottom: 10px; color: #5a3d2b; flex-shrink: 0;">✉️ 來自游泉的信</h3>
 
             <!-- 多封信件選擇分頁 -->
             <div id="player-letter-tabs" class="letter-tabs hidden" style="flex-shrink: 0;"></div>
 
             <!-- 信件內容（可捲動） -->
-            <div id="player-letter-content" style="font-size: 15px; color: #333; line-height: 1.6; white-space: pre-wrap; text-align: left; background: #f4eee1; padding: 15px; border-radius: 8px; overflow-y: auto; max-height: 35vh; flex-shrink: 0; margin-bottom: 14px;"></div>
-            
-            <h4 style="margin-bottom: 8px; color: #5a3d2b; text-align: left; font-size: 14px; flex-shrink: 0;">✍️ 寫回信給游泉：</h4>
-            <textarea id="player-letter-reply" class="modal-textarea" rows="3" placeholder="在這裡寫下給游泉的回信..." style="flex-shrink: 0; resize: none;"></textarea>
-            
+            <div id="player-letter-content"
+                style="font-size: 15px; color: #333; line-height: 1.6; white-space: pre-wrap; text-align: left; background: #f4eee1; padding: 15px; border-radius: 8px; overflow-y: auto; max-height: 35vh; flex-shrink: 0; margin-bottom: 14px;">
+            </div>
+
+            <h4 style="margin-bottom: 8px; color: #5a3d2b; text-align: left; font-size: 14px; flex-shrink: 0;">✍️
+                寫回信給游泉：</h4>
+            <textarea id="player-letter-reply" class="modal-textarea" rows="3" placeholder="在這裡寫下給游泉的回信..."
+                style="flex-shrink: 0; resize: none;"></textarea>
+
             <!-- 按鈕區：固定在 modal 內，不會跑到螢幕外 -->
             <div class="modal-buttons" style="margin-top: 12px; flex-shrink: 0;">
-                <button id="player-letter-submit" class="primary-button" type="button" style="background: var(--gold); border-color: var(--gold); color: #fff;">送出回信</button>
+                <button id="player-letter-submit" class="primary-button" type="button"
+                    style="background: var(--gold); border-color: var(--gold); color: #fff;">送出回信</button>
                 <button id="player-letter-close" class="secondary-button" type="button">關閉</button>
             </div>
         </div>
@@ -103,15 +115,19 @@
 
     <!-- 結果海報預覽 Modal -->
     <div id="poster-modal" class="modal-overlay hidden" style="z-index: 10000;">
-        <div class="modal-card" style="max-width: 480px; text-align: center; max-height: 90vh; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow-y: auto;">
+        <div class="modal-card"
+            style="max-width: 480px; text-align: center; max-height: 90vh; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow-y: auto;">
             <h3 style="margin: 0 0 8px 0;">✨ 你的專屬測驗結果海報</h3>
             <p style="font-size: 13px; color: var(--muted); margin-bottom: 12px;">長按或點擊「下載」即可儲存圖片，分享至 IG / LINE！</p>
-            <div id="poster-canvas-wrap" style="max-width: 100%; border-radius: 8px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,0.3); margin-bottom: 14px;">
+            <div id="poster-canvas-wrap"
+                style="max-width: 100%; border-radius: 8px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,0.3); margin-bottom: 14px;">
                 <canvas id="poster-canvas" style="display: none;"></canvas>
-                <img id="poster-img" src="" alt="測驗海報" style="max-width: 100%; max-height: 60vh; display: block; border-radius: 8px;" />
+                <img id="poster-img" src="" alt="測驗海報"
+                    style="max-width: 100%; max-height: 60vh; display: block; border-radius: 8px;" />
             </div>
             <div class="modal-buttons" style="width: 100%; gap: 10px; margin-top: 0;">
-                <button id="poster-download-btn" class="primary-button" type="button" style="flex: 1; background: var(--gold); border-color: var(--gold); color: #fff;">💾 下載海報圖片</button>
+                <button id="poster-download-btn" class="primary-button" type="button"
+                    style="flex: 1; background: var(--gold); border-color: var(--gold); color: #fff;">💾 下載海報圖片</button>
                 <button id="poster-close-btn" class="secondary-button" type="button" style="flex: 1;">關閉</button>
             </div>
         </div>
@@ -129,12 +145,14 @@
         <div class="lightbox-card" onclick="event.stopPropagation()">
             <button id="lightbox-close" class="lightbox-close-btn" type="button" aria-label="關閉">&times;</button>
             <div class="lightbox-img-wrap">
-                <img id="lightbox-img" src="" alt="放大相片" referrerpolicy="no-referrer" onerror="handleMemoryImgError(this)" />
+                <img id="lightbox-img" src="" alt="放大相片" referrerpolicy="no-referrer"
+                    onerror="handleMemoryImgError(this)" />
             </div>
             <div id="lightbox-note" class="polaroid-note lightbox-note"></div>
         </div>
     </div>
 
-    <script src="script.js?v=20261220_172000"></script>
+    <script src="script.js?v=20261220_172500"></script>
 </body>
+
 </html>

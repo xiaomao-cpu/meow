@@ -1239,6 +1239,14 @@ const BOUQUET_CATALOG = [
     }
 ];
 
+const DEFAULT_BELL_WHISPERS_MALE = [
+    "聽見了。我的妻子怎麼忽然搖了鈴鐺，是想見我了嗎？^^",
+    "嗯，我在呢。這一下輕輕的，倒像是敲在了我心尖上。",
+    "還以為你忙得把我忘了呢……算了，這一聲就當你在哄我吧。",
+    "若是偶爾覺得世界太喧囂，隨時都可以回來敲一敲它。",
+    "剛才正準備寫信給你，你就先搖了鈴鐺——這算不算心有靈犀？"
+].join("\n");
+
 function parseCustomWhisperLines(rawText, playerName = "畔") {
     const safeName = String(playerName || "畔").trim() || "畔";
     return String(rawText || "")
@@ -1274,7 +1282,10 @@ function getRoomConfig(roomCards) {
     const bellResetAt = Number(cfg.bellResetAt || 0);
     const lastBellAt = Number(cfg.lastBellAt || 0);
     const bellCount = (bellResetAt > 0 && lastBellAt < bellResetAt) ? 0 : Math.max(0, Number(cfg.bellCount || 0));
-    const bellWhispers = typeof cfg.bellWhispers === "string" ? cfg.bellWhispers : "";
+    const bellWhispersEdited = Boolean(cfg.bellWhispersEdited);
+    const bellWhispers = bellWhispersEdited
+        ? (typeof cfg.bellWhispers === "string" ? cfg.bellWhispers : "")
+        : (youquanGender === "M" ? DEFAULT_BELL_WHISPERS_MALE : "");
     const bouquetType = BOUQUET_CATALOG.some(b => b.id === cfg.bouquetType) ? cfg.bouquetType : "white_rose";
     const bouquetNote = typeof cfg.bouquetNote === "string" ? cfg.bouquetNote : "";
     const bouquetWhispers = typeof cfg.bouquetWhispers === "string" ? cfg.bouquetWhispers : "";
@@ -1293,6 +1304,7 @@ function getRoomConfig(roomCards) {
         lastBellAt,
         bellResetAt,
         bellWhispers,
+        bellWhispersEdited,
         bouquetType,
         bouquetNote,
         bouquetWhispers,
@@ -1316,6 +1328,7 @@ function ensureRoomConfig(roomCards) {
             lastBellAt: 0,
             bellResetAt: 0,
             bellWhispers: "",
+            bellWhispersEdited: false,
             bouquetType: "white_rose",
             bouquetNote: "",
             bouquetWhispers: "",
@@ -1330,6 +1343,7 @@ function ensureRoomConfig(roomCards) {
     if (typeof cfg.lastBellAt !== "number") cfg.lastBellAt = Number(cfg.lastBellAt || 0);
     if (typeof cfg.bellResetAt !== "number") cfg.bellResetAt = Number(cfg.bellResetAt || 0);
     if (typeof cfg.bellWhispers !== "string") cfg.bellWhispers = "";
+    if (typeof cfg.bellWhispersEdited !== "boolean") cfg.bellWhispersEdited = false;
     if (typeof cfg.bouquetWhispers !== "string") cfg.bouquetWhispers = "";
     return cfg;
 }
@@ -1599,6 +1613,9 @@ function mergeMemoriesDeep(base, incoming) {
                     bellWhispers: (incomingConfig && incomingConfig.bellWhispers !== undefined)
                         ? incomingConfig.bellWhispers
                         : (localConfig?.bellWhispers || ""),
+                    bellWhispersEdited: (incomingConfig && incomingConfig.bellWhispersEdited !== undefined)
+                        ? Boolean(incomingConfig.bellWhispersEdited)
+                        : Boolean(localConfig?.bellWhispersEdited),
                     bouquetType: (incomingConfig && incomingConfig.bouquetType !== undefined)
                         ? incomingConfig.bouquetType
                         : (localConfig?.bouquetType || "white_rose"),
@@ -2968,7 +2985,17 @@ function syncVisibleRoomInputsIntoData(allData, key) {
         if (genderEl) cfg.youquanGender = genderEl.value === "M" ? "M" : "F";
         if (emailEl) cfg.playerEmail = emailEl.value.trim();
         if (autoEl) cfg.autoHolidayMail = Boolean(autoEl.checked);
-        if (bellWhispersEl) cfg.bellWhispers = bellWhispersEl.value;
+        if (bellWhispersEl) {
+            const expectedDefault = cfg.youquanGender === "M" ? DEFAULT_BELL_WHISPERS_MALE : "";
+            if (bellWhispersEl.value !== bellWhispersEl.defaultValue || bellWhispersEl.value !== expectedDefault) {
+                if (bellWhispersEl.value !== bellWhispersEl.defaultValue) {
+                    cfg.bellWhispersEdited = true;
+                }
+            }
+            if (cfg.bellWhispersEdited) {
+                cfg.bellWhispers = bellWhispersEl.value;
+            }
+        }
         if (bouquetTypeEl && BOUQUET_CATALOG.some(b => b.id === bouquetTypeEl.value)) {
             cfg.bouquetType = bouquetTypeEl.value;
         }
@@ -2981,6 +3008,13 @@ window.updateRoomInteractiveTexts = function(key) {
     const allData = getMemoriesData();
     if (!Array.isArray(allData[key])) return;
     syncVisibleRoomInputsIntoData(allData, key);
+    const cfg = ensureRoomConfig(allData[key]);
+    const bellWhispersEl = document.getElementById(`room-bell-whispers-${key}`);
+    if (bellWhispersEl) {
+        cfg.bellWhispersEdited = true;
+        cfg.bellWhispers = bellWhispersEl.value;
+        bellWhispersEl.defaultValue = bellWhispersEl.value;
+    }
     saveMemoriesData(allData, true, false);
     showToast(`✨ 已更新「${key}」的互動自訂文字並同步雲端`);
 };
@@ -3002,6 +3036,15 @@ window.updateRoomPersonalization = function(key) {
     const allData = getMemoriesData();
     if (!Array.isArray(allData[key])) return;
     syncVisibleRoomInputsIntoData(allData, key);
+    const cfg = ensureRoomConfig(allData[key]);
+    if (!cfg.bellWhispersEdited) {
+        const bellEl = document.getElementById(`room-bell-whispers-${key}`);
+        const nextVal = cfg.youquanGender === "M" ? DEFAULT_BELL_WHISPERS_MALE : "";
+        if (bellEl) {
+            bellEl.value = nextVal;
+            bellEl.defaultValue = nextVal;
+        }
+    }
     saveMemoriesData(allData, true, false);
     showToast(`✉️ 已更新「${key}」的個人化與節日自動寄信設定`);
 };
@@ -5153,7 +5196,8 @@ function ringRoomBell(roomKey) {
     if (!resolvedKey) return;
 
     const cfg = ensureRoomConfig(allData[resolvedKey]);
-    const list = parseCustomWhisperLines(cfg.bellWhispers, cfg.playerName || "畔");
+    const resolvedCfg = getRoomConfig(allData[resolvedKey]);
+    const list = parseCustomWhisperLines(resolvedCfg.bellWhispers, resolvedCfg.playerName || "畔");
 
     // 只有一般玩家（非後台預覽）點擊才累計次數，避免自己測試弄髒統計
     if (!isYouquanAdminMode) {

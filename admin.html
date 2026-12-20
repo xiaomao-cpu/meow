@@ -1,13 +1,16 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>游泉秘密管理後台</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=LXGW+WenKai+TC:wght@300;400;700&family=Liu+Jian+Mao+Cao&family=Long+Cang&family=Noto+Serif+TC:wght@400;600;700;900&family=Zhi+Mang+Xing&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261220_172000">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=LXGW+WenKai+TC:wght@300;400;700&family=Liu+Jian+Mao+Cao&family=Long+Cang&family=Noto+Serif+TC:wght@400;600;700;900&family=Zhi+Mang+Xing&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=20261220_172500">
     <style>
         body {
             background-color: var(--bg-color, #F4F1ED);
@@ -19,6 +22,7 @@
             padding: 20px;
             box-sizing: border-box;
         }
+
         /* Make sure modals show nicely */
         .modal-overlay {
             background: rgba(0, 0, 0, 0.6);
@@ -26,6 +30,7 @@
         }
     </style>
 </head>
+
 <body>
 
     <!-- 預覽專用的隱藏房間畫面 (與前端 index.html 相同) -->
@@ -36,23 +41,30 @@
             </div>
             <div id="polaroid-wall" class="polaroid-wall"></div>
             <div class="secret-actions" style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
-                <button id="secret-back-button" class="secondary-button" type="button" onclick="document.getElementById('preview-main-container').style.display='none'; openYouquanAdminModal();">返回後台</button>
+                <button id="secret-back-button" class="secondary-button" type="button"
+                    onclick="document.getElementById('preview-main-container').style.display='none'; openYouquanAdminModal();">返回後台</button>
             </div>
         </section>
     </main>
 
     <!-- 玩家收信與回信 Modal (供預覽使用) -->
     <div id="player-letter-modal" class="modal-overlay hidden" style="z-index: 10000;">
-        <div class="modal-card letter-card" style="max-width: 500px; background: #fffdf8; display: flex; flex-direction: column; max-height: 90vh; padding: 20px;">
+        <div class="modal-card letter-card"
+            style="max-width: 500px; background: #fffdf8; display: flex; flex-direction: column; max-height: 90vh; padding: 20px;">
             <h3 style="margin-bottom: 10px; color: #5a3d2b; flex-shrink: 0;">✉️ 來自游泉的信</h3>
             <div id="player-letter-tabs" class="letter-tabs hidden" style="flex-shrink: 0;"></div>
-            <div id="player-letter-content" style="font-size: 15px; color: #333; margin-bottom: 14px; line-height: 1.6; white-space: pre-wrap; text-align: left; background: #f4eee1; padding: 15px; border-radius: 8px; overflow-y: auto; max-height: 35vh; flex-shrink: 0;"></div>
-            
-            <h4 style="margin-bottom: 8px; color: #5a3d2b; text-align: left; font-size: 14px; flex-shrink: 0;">✍️ 寫回信給游泉：</h4>
-            <textarea id="player-letter-reply" class="modal-textarea" rows="3" placeholder="在這裡寫下給游泉的回信..." style="flex-shrink: 0; resize: none;"></textarea>
-            
+            <div id="player-letter-content"
+                style="font-size: 15px; color: #333; margin-bottom: 14px; line-height: 1.6; white-space: pre-wrap; text-align: left; background: #f4eee1; padding: 15px; border-radius: 8px; overflow-y: auto; max-height: 35vh; flex-shrink: 0;">
+            </div>
+
+            <h4 style="margin-bottom: 8px; color: #5a3d2b; text-align: left; font-size: 14px; flex-shrink: 0;">✍️
+                寫回信給游泉：</h4>
+            <textarea id="player-letter-reply" class="modal-textarea" rows="3" placeholder="在這裡寫下給游泉的回信..."
+                style="flex-shrink: 0; resize: none;"></textarea>
+
             <div class="modal-buttons" style="margin-top: 12px; flex-shrink: 0;">
-                <button id="player-letter-submit" class="primary-button" type="button" style="background: var(--gold); border-color: var(--gold); color: #fff;">送出回信</button>
+                <button id="player-letter-submit" class="primary-button" type="button"
+                    style="background: var(--gold); border-color: var(--gold); color: #fff;">送出回信</button>
                 <button id="player-letter-close" class="secondary-button" type="button">關閉</button>
             </div>
         </div>
@@ -70,14 +82,16 @@
 
                 <label class="form-label">上傳 / 選擇照片（可多選）：</label>
                 <input id="admin-photo-file" type="file" accept="image/*" multiple class="modal-file-input" />
-                <input id="admin-photo-url" type="text" class="modal-input" placeholder="或貼上單張圖片網址 (Image URL)..." style="font-size:13px;" />
+                <input id="admin-photo-url" type="text" class="modal-input" placeholder="或貼上單張圖片網址 (Image URL)..."
+                    style="font-size:13px;" />
 
                 <!-- 每張照片配獨立留言，由 JS 動態生成 -->
                 <div id="admin-photo-preview" class="admin-photo-preview"></div>
 
                 <!-- URL 模式的單則留言 -->
                 <label class="form-label" id="admin-url-msg-label" style="display:none;">留言：</label>
-                <textarea id="admin-message-input" class="modal-textarea" rows="2" placeholder="撰寫給畔的悄悄話..." style="display:none;"></textarea>
+                <textarea id="admin-message-input" class="modal-textarea" rows="2" placeholder="撰寫給畔的悄悄話..."
+                    style="display:none;"></textarea>
 
                 <!-- 寫信功能 -->
                 <div style="margin-top: 15px; padding-top: 15px; border-top: 1px dashed var(--line);">
@@ -96,21 +110,27 @@
                             <input id="admin-letter-schedule-time" type="time" value="00:00" />
                         </label>
                     </div>
-                    <p style="margin: 0 0 6px 0; font-size: 11px; color: var(--muted);">留空＝立即顯示；填入時間則在時間到前對玩家隱藏，時間到自動出現並亮紅點。</p>
-                    <textarea id="admin-letter-input" class="modal-textarea" rows="3" placeholder="寫一封信... 玩家點擊信封後可以回信給您"></textarea>
+                    <p style="margin: 0 0 6px 0; font-size: 11px; color: var(--muted);">
+                        留空＝立即顯示；填入時間則在時間到前對玩家隱藏，時間到自動出現並亮紅點。</p>
+                    <textarea id="admin-letter-input" class="modal-textarea" rows="3"
+                        placeholder="寫一封信... 玩家點擊信封後可以回信給您"></textarea>
                 </div>
 
                 <div class="modal-buttons" style="margin-top: 10px; gap: 8px;">
-                    <button id="admin-save-button" class="primary-button" type="button" style="flex: 2;">💾 儲存所有內容</button>
+                    <button id="admin-save-button" class="primary-button" type="button" style="flex: 2;">💾
+                        儲存所有內容</button>
                 </div>
             </div>
 
             <!-- 雙版本心測連結快速複製列 -->
-            <div style="margin-top: 10px; padding: 8px 10px; background: rgba(180, 140, 80, 0.08); border: 1px solid var(--line); border-radius: 8px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px;">
+            <div
+                style="margin-top: 10px; padding: 8px 10px; background: rgba(180, 140, 80, 0.08); border: 1px solid var(--line); border-radius: 8px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px;">
                 <div>🔗 <strong>心測雙版本連結</strong>（已獨立拆分，免切換性別）</div>
                 <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-                    <button id="admin-copy-3m3f-link" class="btn-sm" type="button" style="font-size:11px; padding:3px 8px;">🔗 複製 3男3女版連結</button>
-                    <button id="admin-copy-2m4f-link" class="btn-sm" type="button" style="font-size:11px; padding:3px 8px;">🔗 複製 2男4女版連結</button>
+                    <button id="admin-copy-3m3f-link" class="btn-sm" type="button"
+                        style="font-size:11px; padding:3px 8px;">🔗 複製 3男3女版連結</button>
+                    <button id="admin-copy-2m4f-link" class="btn-sm" type="button"
+                        style="font-size:11px; padding:3px 8px;">🔗 複製 2男4女版連結</button>
                 </div>
             </div>
 
@@ -125,10 +145,12 @@
                 </summary>
                 <div class="holiday-admin-body">
                     <p class="holiday-admin-desc">
-                        內建節日範本<strong>預設皆為停用</strong>，避免未確認就群發給全部房間。你可以先勾選<strong>指定發送房號</strong>並編輯內容後再開啟啟用；也可以直接在上方寫信區或各房間的信件內填寫「⏰ 預約寄出時間」（留空＝立即顯示，填時間則在時間到前對玩家隱藏，時間到自動出現並亮紅點）。
+                        內建節日範本<strong>預設皆為停用</strong>，避免未確認就群發給全部房間。你可以先勾選<strong>指定發送房號</strong>並編輯內容後再開啟啟用；也可以直接在上方寫信區或各房間的信件內填寫「⏰
+                        預約寄出時間」（留空＝立即顯示，填時間則在時間到前對玩家隱藏，時間到自動出現並亮紅點）。
                     </p>
                     <div class="holiday-toolbar">
-                        <button type="button" class="btn-sm holiday-btn-primary" onclick="addHolidaySchedule()">➕ 新增節日排程</button>
+                        <button type="button" class="btn-sm holiday-btn-primary" onclick="addHolidaySchedule()">➕
+                            新增節日排程</button>
                         <button type="button" class="btn-sm" onclick="runDueHolidayCheckManual()">🚀 立即檢查到期排程</button>
                     </div>
                     <div id="admin-holiday-list" class="holiday-list"></div>
@@ -136,16 +158,20 @@
             </details>
 
             <!-- 高級工具列（折疊或次要） -->
-            <div style="margin-top: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted);">
+            <div
+                style="margin-top: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted);">
                 <span id="admin-cloud-status-text">☁️ 雲端自動同步中</span>
                 <div style="display: flex; gap: 8px;">
-                    <button id="admin-repair-photos-btn" type="button" class="btn-sm" onclick="recoverAllHistoryPhotos()" style="font-size:11px; padding:2px 6px;">☁️ 補傳本機照片</button>
-                    <button id="admin-lock-button" class="btn-sm btn-sm-danger" type="button" style="font-size:11px; padding:2px 6px;">🔒 鎖定</button>
+                    <button id="admin-repair-photos-btn" type="button" class="btn-sm"
+                        onclick="recoverAllHistoryPhotos()" style="font-size:11px; padding:2px 6px;">☁️ 補傳本機照片</button>
+                    <button id="admin-lock-button" class="btn-sm btn-sm-danger" type="button"
+                        style="font-size:11px; padding:2px 6px;">🔒 鎖定</button>
                 </div>
             </div>
 
             <div style="margin-top: 10px; margin-bottom: 8px;">
-                <input id="admin-search-input" type="text" class="modal-input" placeholder="🔍 搜尋房號 / 密語 / 關鍵字..." style="font-size: 13px; padding: 6px 10px; margin: 0;" />
+                <input id="admin-search-input" type="text" class="modal-input" placeholder="🔍 搜尋房號 / 密語 / 關鍵字..."
+                    style="font-size: 13px; padding: 6px 10px; margin: 0;" />
             </div>
 
             <div id="admin-saved-list" class="admin-saved-list"></div>
@@ -157,13 +183,14 @@
         <div class="lightbox-card" onclick="event.stopPropagation()">
             <button id="lightbox-close" class="lightbox-close-btn" type="button" aria-label="關閉">&times;</button>
             <div class="lightbox-img-wrap">
-                <img id="lightbox-img" src="" alt="放大相片" referrerpolicy="no-referrer" onerror="handleMemoryImgError(this)" />
+                <img id="lightbox-img" src="" alt="放大相片" referrerpolicy="no-referrer"
+                    onerror="handleMemoryImgError(this)" />
             </div>
             <div id="lightbox-note" class="polaroid-note lightbox-note"></div>
         </div>
     </div>
 
-    <script src="script.js?v=20261220_172000"></script>
+    <script src="script.js?v=20261220_172500"></script>
     <script>
         document.addEventListener("DOMContentLoaded", () => {
             // 直接開啟後台，不需要密碼驗證
@@ -173,9 +200,10 @@
         });
 
         // 重新綁定關閉按鈕事件為重新驗證或是保留狀態
-        document.addEventListener('click', function(e) {
+        document.addEventListener('click', function (e) {
             // Remove the cancel button logic since this is a dedicated page
         });
     </script>
 </body>
+
 </html>
