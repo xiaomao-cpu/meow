@@ -437,8 +437,20 @@ function showScreen(name) {
         else resultEl.classList.add("hidden");
     }
     if (secretPanScreen) {
-        if (name === "secret-pan") secretPanScreen.classList.remove("hidden");
-        else secretPanScreen.classList.add("hidden");
+        if (name === "secret-pan") {
+            secretPanScreen.classList.remove("hidden");
+            if (document.body && document.body.classList) {
+                document.body.classList.add("secret-room-locked");
+            }
+        } else {
+            secretPanScreen.classList.add("hidden");
+            if (document.body && document.body.classList) {
+                document.body.classList.remove("secret-room-locked");
+            }
+            if (typeof VintageVinylEngine !== "undefined" && VintageVinylEngine.stop) {
+                VintageVinylEngine.stop();
+            }
+        }
     }
 }
 
@@ -1182,6 +1194,156 @@ function formatTaipeiDateTimeParts(ts) {
     return { date, time, label: `${date} ${time}` };
 }
 
+const BOUQUET_CATALOG = [
+    {
+        id: "white_rose",
+        name: "白玫瑰",
+        img: "assets/flowers/white_rose.jpg",
+        petalColors: ["#fffdf8", "#f4ece0", "#e9dfd0"],
+        meaning: "安靜而純粹的偏愛",
+        defaultNoteMale: "親愛的{name}：\n\n這束白玫瑰放在窗邊很久了。我不擅長說什麼轟轟烈烈的誓言，只是每回望見這樣乾淨的花色，第一個想起的，總是我的妻子。",
+        defaultNoteFemale: "親愛的{name}：\n\n替你留了這束白玫瑰。才不是怕它放在房間裡太孤單呢，只是覺得這樣純淨的顏色，剛好襯得上老公溫柔的眉眼。",
+        tapWhispersMale: [
+            "花瓣落得很輕，像你上次不小心碰過我指尖的時候。",
+            "我的妻子今日有沒有好好照顧自己？",
+            "這束花只留在這裡，只等一個人回來看。"
+        ],
+        tapWhispersFemale: [
+            "丈夫若是喜歡，下次見面再替你別一朵在衣領邊。",
+            "花瓣很軟，但沒有被你哄軟的游泉軟。",
+            "偶爾也該低頭看看花，順便想一想我。"
+        ]
+    },
+    {
+        id: "red_rose",
+        name: "深紅玫瑰",
+        img: "assets/flowers/red_rose.jpg",
+        petalColors: ["#9e1f32", "#7b1726", "#c43e52"],
+        meaning: "克制不住的偏心與溫柔",
+        defaultNoteMale: "親愛的{name}：\n\n挑花的時候其實猶豫過一會兒，怕太熱烈會顯得不夠從容。可轉念一想，在我的妻子面前，我本就沒有必要假裝克制。",
+        defaultNoteFemale: "親愛的{name}：\n\n紅玫瑰有些張揚，像是替我把沒說出口的那些思念都染上了顏色。老公若是看懂了，就別再讓我等太久。",
+        tapWhispersMale: [
+            "玫瑰再深，也及不上我心裡念著妻子的分毫。",
+            "刺都已經替你修過了，安心伸手吧。",
+            "今晚的燭光，剛好配這束花的顏色。"
+        ],
+        tapWhispersFemale: [
+            "才不是特別為你挑的……好吧，就是特意為老公挑的。",
+            "花香有點醉人，像你靠得很近的時候。",
+            "這一份熱烈，只留給我的丈夫。"
+        ]
+    },
+    {
+        id: "peony",
+        name: "粉白芍藥",
+        img: "assets/flowers/peony.jpg",
+        petalColors: ["#f7d6d8", "#fff5f4", "#e8b4bc"],
+        meaning: "害羞卻藏不住的心動",
+        defaultNoteMale: "親愛的{name}：\n\n芍藥開得層層疊疊，柔和得像傍晚落下的淺粉雲霞。放在窗台邊，倒是讓這間安靜的屋子多了幾分像妻子一樣的暖意。",
+        defaultNoteFemale: "親愛的{name}：\n\n這束粉白芍藥很嬌氣，像極了總等著老公來哄的游泉。你若是久久不來，我可是會悄悄低下頭去的。",
+        tapWhispersMale: [
+            "有些話藏在花瓣裡，等妻子哪天細心發現。",
+            "看見這麼柔的顏色，心情好像也跟著放慢了。",
+            "願你今日遇到的風，都像這束花一樣溫柔。"
+        ],
+        tapWhispersFemale: [
+            "老公有沒有覺得，它開得有點像我臉紅的時候？",
+            "被這樣好好養著的花，是不會枯萎的。",
+            "只准誇它漂亮，順便再誇我一句。"
+        ]
+    },
+    {
+        id: "lisianthus",
+        name: "淡紫白洋桔梗",
+        img: "assets/flowers/lisianthus.jpg",
+        petalColors: ["#d9cbe8", "#f7f4fb", "#bda9d4"],
+        meaning: "優雅不變的長久守候",
+        defaultNoteMale: "親愛的{name}：\n\n洋桔梗的花期很長，不喧鬧，卻總是安安靜靜地陪在視線裡。像我對你的惦記，不常掛在嘴邊，卻從未停歇。",
+        defaultNoteFemale: "親愛的{name}：\n\n挑了這束淡紫色的洋桔梗，像黃昏剛入夜時的天色。丈夫無論多忙，回來時總能看見它替游泉安靜地等你。",
+        tapWhispersMale: [
+            "這世間熱鬧的事太多，唯有想你這件事一直很安靜。",
+            "花香清清淡淡的，很適合寫信給妻子的夜晚。",
+            "慢慢來也沒關係，游泉一向有耐心等你。"
+        ],
+        tapWhispersFemale: [
+            "老公今日疲憊嗎？先坐下來聞一會兒花香吧。",
+            "淡紫色很好看，像上次我們談起的那片晚霞。",
+            "等見面時，換你替我挑一束吧。"
+        ]
+    },
+    {
+        id: "gypsophila",
+        name: "星光滿天星",
+        img: "assets/flowers/gypsophila.jpg",
+        petalColors: ["#fffdf9", "#f5efd9", "#e9e3d5"],
+        meaning: "甘願退在身後的滿眼星光",
+        defaultNoteMale: "親愛的{name}：\n\n一簇簇細碎的白花，像是把夜空裡散落的星光都替你收進了花瓶。我的妻子值得一切細微而明亮的美好。",
+        defaultNoteFemale: "親愛的{name}：\n\n大家都說滿天星是配角，可我覺得，能這樣安靜地圍繞在老公的世界裡，已經是很浪漫的事了。",
+        tapWhispersMale: [
+            "每一朵細小的白花，都算作我偷偷想過你的一次。",
+            "今晚若是沒見到星星，看一看它也算數。",
+            "希望妻子的夢裡，總是亮晶晶的。"
+        ],
+        tapWhispersFemale: [
+            "像不像我撒了一把會發光的小魔法在你身邊？",
+            "夫君記得抬頭看看星光，別總低著頭忙。",
+            "這麼安靜的星光，只送給我一個人的丈夫。"
+        ]
+    },
+    {
+        id: "dried_bouquet",
+        name: "復古乾燥玫瑰",
+        img: "assets/flowers/dried_bouquet.jpg",
+        petalColors: ["#c89b9d", "#a9b5aa", "#dec3be"],
+        meaning: "歲月流轉也不會褪色的記憶",
+        defaultNoteMale: "親愛的{name}：\n\n乾燥花不怕季節更迭，色澤沉澱下來，反而多了一份舊信紙般的溫柔。就像我們之間的故事，越放越覺得珍貴。",
+        defaultNoteFemale: "親愛的{name}：\n\n留下這束永遠不會凋謝的乾燥花給丈夫。這樣就算過了很久很久，你還是能摸到游泉當初的心意。",
+        tapWhispersMale: [
+            "有些記憶像尤加利的香氣，淡了卻一直散不去。",
+            "歲月會走遠，但這束花替我把溫柔留了下來。",
+            "願往後回頭看時，妻子依然在我身旁。"
+        ],
+        tapWhispersFemale: [
+            "舊時光很美，但我更喜歡有老公在的往後。",
+            "這束花不用澆水，只要偶爾回來陪我說說話就好。",
+            "即使隔了很久，味道還是和從前一樣。"
+        ]
+    }
+];
+
+const BELL_WHISPERS = {
+    M: [
+        "聽見了。我的妻子怎麼忽然搖了鈴鐺，是想見游泉了嗎？",
+        "嗯，我在呢。這一下輕輕的，倒像是敲在了我心尖上。",
+        "還以為你忙得把我忘了呢……算了，這一聲就當你在哄我吧。",
+        "鈴聲很輕，但我記下來了。下次見面，要連同這一聲一起補給我。",
+        "若是偶爾覺得世界太喧囂，隨時都可以回來敲一敲它。",
+        "剛才正準備寫信給你，你就先搖了鈴鐺——這算不算心有靈犀？",
+        "不許搖完就走喔，至少在心裡多念一會兒我的名字。"
+    ],
+    F: [
+        "聽見鈴聲了。老公這麼忽然地找游泉，是終於想起我了嗎？",
+        "嗯，這隻小貓一直在等你呢。剛才那一聲，剛好搔在心口上。",
+        "哼，以為敲一下鈴鐺就能哄好我嗎……好吧，其實已經有點軟了。",
+        "我都偷偷記著數呢。丈夫下次回來時，記得好好摸摸我的頭。",
+        "這聲鈴響像夜裡的微風，輕輕一下，就讓房間沒那麼冷清了。",
+        "若是想我了，就多搖兩下也沒關係，反正游泉一向聽得見。",
+        "別只是路過看看，留一會兒再走好不好？"
+    ]
+};
+
+const ROOM_HOTSPOTS = [
+    { id: "photowall", label: "照片牆", icon: "🖼️", left: 41.5, top: 31 },
+    { id: "vinyl", label: "唱片機", icon: "🎵", left: 17, top: 50 },
+    { id: "bouquet", label: "花束", icon: "💐", left: 90, top: 51 },
+    { id: "letter", label: "信封", icon: "✉️", left: 34.5, top: 82.5 },
+    { id: "bell", label: "思念鈴鐺", icon: "🔔", left: 73.5, top: 79.5 }
+];
+
+function getBouquetById(id) {
+    return BOUQUET_CATALOG.find(b => b.id === id) || BOUQUET_CATALOG[0];
+}
+
 function getRoomConfig(roomCards) {
     const cfg = (roomCards || []).find(item => item && item.type === "room_config") || {};
     const layout = (cfg.layout && ROOM_LAYOUT_LABELS[cfg.layout]) ? cfg.layout : "grid";
@@ -1193,7 +1355,29 @@ function getRoomConfig(roomCards) {
     const skippedHolidayKeys = Array.isArray(cfg.skippedHolidayKeys)
         ? Array.from(new Set(cfg.skippedHolidayKeys.filter(Boolean).map(String)))
         : [];
-    return { layout, playerName, youquanGender, autoHolidayMail, playerEmail, createdAt, skippedHolidayKeys };
+    const bellResetAt = Number(cfg.bellResetAt || 0);
+    const lastBellAt = Number(cfg.lastBellAt || 0);
+    const bellCount = (bellResetAt > 0 && lastBellAt < bellResetAt) ? 0 : Math.max(0, Number(cfg.bellCount || 0));
+    const bouquetType = BOUQUET_CATALOG.some(b => b.id === cfg.bouquetType) ? cfg.bouquetType : "white_rose";
+    const bouquetNote = typeof cfg.bouquetNote === "string" ? cfg.bouquetNote : "";
+    const voiceTracks = Array.isArray(cfg.voiceTracks)
+        ? cfg.voiceTracks.filter(t => t && t.fileId).map(t => ({ ...t }))
+        : [];
+    return {
+        layout,
+        playerName,
+        youquanGender,
+        autoHolidayMail,
+        playerEmail,
+        createdAt,
+        skippedHolidayKeys,
+        bellCount,
+        lastBellAt,
+        bellResetAt,
+        bouquetType,
+        bouquetNote,
+        voiceTracks
+    };
 }
 
 function ensureRoomConfig(roomCards) {
@@ -1207,11 +1391,22 @@ function ensureRoomConfig(roomCards) {
             autoHolidayMail: true,
             playerEmail: "",
             createdAt: 0,
-            skippedHolidayKeys: []
+            skippedHolidayKeys: [],
+            bellCount: 0,
+            lastBellAt: 0,
+            bellResetAt: 0,
+            bouquetType: "white_rose",
+            bouquetNote: "",
+            voiceTracks: []
         };
         roomCards.push(cfg);
     }
     if (!Array.isArray(cfg.skippedHolidayKeys)) cfg.skippedHolidayKeys = [];
+    if (!Array.isArray(cfg.voiceTracks)) cfg.voiceTracks = [];
+    if (!BOUQUET_CATALOG.some(b => b.id === cfg.bouquetType)) cfg.bouquetType = "white_rose";
+    if (typeof cfg.bellCount !== "number") cfg.bellCount = Number(cfg.bellCount || 0);
+    if (typeof cfg.lastBellAt !== "number") cfg.lastBellAt = Number(cfg.lastBellAt || 0);
+    if (typeof cfg.bellResetAt !== "number") cfg.bellResetAt = Number(cfg.bellResetAt || 0);
     return cfg;
 }
 
@@ -1463,10 +1658,29 @@ function mergeMemoriesDeep(base, incoming) {
                     ...(Array.isArray(localConfig?.skippedHolidayKeys) ? localConfig.skippedHolidayKeys : []),
                     ...(Array.isArray(incomingConfig?.skippedHolidayKeys) ? incomingConfig.skippedHolidayKeys : [])
                 ].filter(Boolean).map(String)));
+                const mergedBellResetAt = Math.max(Number(localConfig?.bellResetAt || 0), Number(incomingConfig?.bellResetAt || 0));
+                const locLastBell = Number(localConfig?.lastBellAt || 0);
+                const incLastBell = Number(incomingConfig?.lastBellAt || 0);
+                const locBellEff = (mergedBellResetAt > 0 && locLastBell < mergedBellResetAt) ? 0 : Math.max(0, Number(localConfig?.bellCount || 0));
+                const incBellEff = (mergedBellResetAt > 0 && incLastBell < mergedBellResetAt) ? 0 : Math.max(0, Number(incomingConfig?.bellCount || 0));
+                const mergedBellCount = Math.max(locBellEff, incBellEff);
+                const mergedLastBellAt = mergedBellCount === 0 ? 0 : Math.max(locLastBell, incLastBell);
                 mergedConfig = {
                     ...(localConfig || {}),
                     ...(incomingConfig || {}),
                     type: "room_config",
+                    bellResetAt: mergedBellResetAt,
+                    bellCount: mergedBellCount,
+                    lastBellAt: mergedLastBellAt,
+                    bouquetType: (incomingConfig && incomingConfig.bouquetType !== undefined)
+                        ? incomingConfig.bouquetType
+                        : (localConfig?.bouquetType || "white_rose"),
+                    bouquetNote: (incomingConfig && incomingConfig.bouquetNote !== undefined)
+                        ? incomingConfig.bouquetNote
+                        : (localConfig?.bouquetNote || ""),
+                    voiceTracks: (incomingConfig && Array.isArray(incomingConfig.voiceTracks))
+                        ? incomingConfig.voiceTracks
+                        : (Array.isArray(localConfig?.voiceTracks) ? localConfig.voiceTracks : []),
                     ...(mergedSkipped.length > 0 ? { skippedHolidayKeys: mergedSkipped } : {})
                 };
             }
@@ -1899,6 +2113,7 @@ async function openSecretPanScreen(key, fromAdmin = false) {
         }
     }
 
+    ensureSecretRoomUI();
     const wallEl = document.getElementById("polaroid-wall");
     if (wallEl) {
         // 管理員預覽時顯示排版模式提示條
@@ -1912,7 +2127,7 @@ async function openSecretPanScreen(key, fromAdmin = false) {
             }
             bannerEl.style.display = "block";
             if (layoutMode === "free") {
-                bannerEl.innerHTML = `🖐️ 目前為「<strong>自由拖曳模式</strong>」：直接拖曳照片或信封即可調整位置，放開會自動依比例儲存並同步給玩家（手機與電腦比例一致）`;
+                bannerEl.innerHTML = `🖐️ 目前為「<strong>自由拖曳模式</strong>」：直接拖曳照片即可調整位置，放開會自動依比例儲存並同步給玩家（手機與電腦比例一致）`;
             } else {
                 bannerEl.innerHTML = `📐 目前為「<strong>${ROOM_LAYOUT_LABELS[layoutMode] || "整齊雙欄相簿"}</strong>」（自動適配手機與電腦，不會跑版）；若想手動拖曳位置，請回後台切換為「自由拖曳模式」`;
             }
@@ -1924,114 +2139,72 @@ async function openSecretPanScreen(key, fromAdmin = false) {
 
         const rawList = allData[activeSecretKey] || [];
         const displayItems = [];
-        const letterItems = [];
-        let firstLetterRealIdx = -1;
 
         memories.forEach((item) => {
             const realIdx = rawList.indexOf(item);
             if (item.type === "letter") {
-                if (!isYouquanAdminMode && !isLetterVisibleToPlayer(item)) return;
-                if (firstLetterRealIdx === -1) firstLetterRealIdx = realIdx;
-                letterItems.push(item);
-            } else {
-                displayItems.push({ ...item, _realIdx: realIdx });
+                // 信封已移至房間書桌獨立熱點，不再重複顯示於照片牆內
+                return;
             }
+            displayItems.push({ ...item, _realIdx: realIdx });
         });
 
-        // 將同房號的所有信件統一整合為牆上的一封信封
-        if (letterItems.length > 0) {
-            const anchorLetter = letterItems[0];
-            displayItems.push({
-                _isEnvelopeBundle: true,
-                _realIdx: firstLetterRealIdx,
-                leftPct: anchorLetter.leftPct,
-                topRatio: anchorLetter.topRatio,
-                zIndex: anchorLetter.zIndex,
-                letters: letterItems
-            });
-        }
-
-        const n = displayItems.length;
         const wallW = wallEl.clientWidth || Math.min(window.innerWidth - 48, 520);
         const rand = (seed) => (((seed * 1664525 + 1013904223) & 0x7fffffff) / 0x7fffffff);
 
-        let maxBottomPx = 420;
-        const safeRoomKeyAttr = activeSecretKey.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+        let maxBottomPx = 360;
 
-        wallEl.innerHTML = displayItems.map((item, index) => {
-            const rotSeed = rand(index * 17 + 5);
-            let rot = 0;
-            if (layoutMode === "grid") {
-                rot = index % 2 === 0 ? -1.8 : 1.8;
-            } else if (layoutMode === "single") {
-                rot = index % 2 === 0 ? -1.1 : 1.1;
-            } else if (layoutMode === "scatter") {
-                rot = Math.round((rotSeed * 12 - 6) * 10) / 10;
-            } else {
-                rot = Math.round((rotSeed * 14 - 7) * 10) / 10;
-            }
+        if (displayItems.length === 0) {
+            wallEl.innerHTML = `<div class="room-empty-hint">這面照片牆還安靜地空著，等待游泉掛上第一張回憶。</div>`;
+            wallEl.style.minHeight = "";
+        } else {
+            wallEl.innerHTML = displayItems.map((item, index) => {
+                const rotSeed = rand(index * 17 + 5);
+                let rot = 0;
+                if (layoutMode === "grid") {
+                    rot = index % 2 === 0 ? -1.8 : 1.8;
+                } else if (layoutMode === "single") {
+                    rot = index % 2 === 0 ? -1.1 : 1.1;
+                } else if (layoutMode === "scatter") {
+                    rot = Math.round((rotSeed * 12 - 6) * 10) / 10;
+                } else {
+                    rot = Math.round((rotSeed * 14 - 7) * 10) / 10;
+                }
 
-            let posStyle = "";
-            if (layoutMode === "free") {
-                const defaultCol = index % 2;
-                const defaultRow = Math.floor(index / 2);
-                const leftPct = typeof item.leftPct === "number"
-                    ? item.leftPct
-                    : (defaultCol === 0 ? 4 : 52);
-                const topPx = typeof item.topRatio === "number"
-                    ? Math.round(item.topRatio * wallW)
-                    : Math.round(defaultRow * Math.max(220, wallW * 0.52) + (defaultCol === 1 ? 24 : 0));
-                const zIdx = item.zIndex !== undefined ? item.zIndex : (index + 1);
-                if (topPx + 280 > maxBottomPx) maxBottomPx = topPx + 280;
-                posStyle = `left: ${leftPct}%; top: ${topPx}px; z-index: ${zIdx};`;
-            }
-
-            if (item._isEnvelopeBundle) {
-                const totalLetters = item.letters.length;
-                const unreadCount = item.letters.filter(l => !l.opened).length;
-                const repliedCount = item.letters.filter(l => (l.reply || "").trim().length > 0).length;
-                const titleText = totalLetters > 1 ? `給畔的信件（共 ${totalLetters} 封）` : "給畔的一封信";
-
-                let statusHtml = "";
-                if (unreadCount > 0) {
-                    statusHtml = `<div class="letter-status-new">🔴 有 ${unreadCount} 封未讀新信</div>`;
-                } else if (repliedCount === totalLetters) {
-                    statusHtml = `<div style="font-size:12px;color:green;margin-top:5px;">✅ ${totalLetters > 1 ? "全部已回信" : "已回信"}</div>`;
-                } else if (repliedCount > 0) {
-                    statusHtml = `<div style="font-size:12px;color:green;margin-top:5px;">✅ 已回信 ${repliedCount}/${totalLetters} 封</div>`;
+                let posStyle = "";
+                if (layoutMode === "free") {
+                    const defaultCol = index % 2;
+                    const defaultRow = Math.floor(index / 2);
+                    const leftPct = typeof item.leftPct === "number"
+                        ? item.leftPct
+                        : (defaultCol === 0 ? 4 : 52);
+                    const topPx = typeof item.topRatio === "number"
+                        ? Math.round(item.topRatio * wallW)
+                        : Math.round(defaultRow * Math.max(220, wallW * 0.52) + (defaultCol === 1 ? 24 : 0));
+                    const zIdx = item.zIndex !== undefined ? item.zIndex : (index + 1);
+                    if (topPx + 280 > maxBottomPx) maxBottomPx = topPx + 280;
+                    posStyle = `left: ${leftPct}%; top: ${topPx}px; z-index: ${zIdx};`;
                 }
 
                 return `
-                <div class="polaroid-card letter-card" id="room-envelope-card"
-                     style="--rot: ${rot}deg; ${posStyle} background: #fdf5e6; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px;">
-                    <div class="letter-envelope-wrap" onclick="event.stopPropagation(); openPlayerLetterModal('${safeRoomKeyAttr}')">
-                        <span>✉️</span>
-                        ${unreadCount > 0 ? `<span class="letter-unread-dot">${unreadCount}</span>` : ""}
+                    <div class="polaroid-card"
+                         style="--rot: ${rot}deg; ${posStyle}">
+                        <div class="polaroid-tape"></div>
+                        <div class="polaroid-img-wrap">
+                            <img src="${sanitizeUrl(item.img)}" data-orig-src="${sanitizeUrl(item.img)}" referrerpolicy="no-referrer" onerror="handleMemoryImgError(this)" alt="memory" loading="lazy" />
+                        </div>
+                        ${item.text ? `<div class="polaroid-note">${escapeHtml(item.text)}</div>` : ""}
                     </div>
-                    <div class="polaroid-note" style="color: var(--gold); cursor: pointer; text-align: center;" onclick="event.stopPropagation(); openPlayerLetterModal('${safeRoomKeyAttr}')">${titleText}</div>
-                    <div id="room-envelope-status">${statusHtml}</div>
-                </div>
                 `;
-            }
+            }).join("");
 
-            return `
-                <div class="polaroid-card"
-                     style="--rot: ${rot}deg; ${posStyle}">
-                    <div class="polaroid-tape"></div>
-                    <div class="polaroid-img-wrap">
-                        <img src="${sanitizeUrl(item.img)}" data-orig-src="${sanitizeUrl(item.img)}" referrerpolicy="no-referrer" onerror="handleMemoryImgError(this)" alt="memory" loading="lazy" />
-                    </div>
-                    ${item.text ? `<div class="polaroid-note">${escapeHtml(item.text)}</div>` : ""}
-                </div>
-            `;
-        }).join("");
+            wallEl.style.minHeight = layoutMode === "free" ? (maxBottomPx + 60) + "px" : "";
 
-        wallEl.style.minHeight = layoutMode === "free" ? (maxBottomPx + 60) + "px" : "";
-
-        wallEl.querySelectorAll(".polaroid-card").forEach((card, idx) => {
-            const realIdx = displayItems[idx]?._realIdx;
-            initPolaroidDrag(card, realIdx !== undefined && realIdx !== -1 ? realIdx : idx, layoutMode);
-        });
+            wallEl.querySelectorAll(".polaroid-card").forEach((card, idx) => {
+                const realIdx = displayItems[idx]?._realIdx;
+                initPolaroidDrag(card, realIdx !== undefined && realIdx !== -1 ? realIdx : idx, layoutMode);
+            });
+        }
     }
 
     playUnlockSFX();
@@ -2042,6 +2215,7 @@ async function openSecretPanScreen(key, fromAdmin = false) {
         toAdminBtn.style.display = isYouquanAdminMode ? "" : "none";
     }
 
+    updateSecretRoomHotspotBadges(activeSecretKey);
     showScreen("secret-pan");
 
     // 歡迎問候彈窗：點空白處或 5 秒後自動關閉
@@ -2275,6 +2449,12 @@ function submitAdminAuth(forcedPassword) {
 }
 
 function openYouquanAdminModal() {
+    if (document.body && document.body.classList) {
+        document.body.classList.remove("secret-room-locked");
+    }
+    if (typeof VintageVinylEngine !== "undefined" && VintageVinylEngine.stop) {
+        VintageVinylEngine.stop();
+    }
     const modal = document.getElementById("youquan-admin-modal");
     if (modal) modal.classList.remove("hidden");
     
@@ -2531,6 +2711,58 @@ function renderAdminSavedList(filterQuery = "", clearedRoomKey = null) {
                             </div>
                         </div>
 
+                        <!-- 小黑屋互動設定（思念鈴鐺／花束／復古錄音機） -->
+                        <div class="room-interactive-box">
+                            <div class="room-interactive-title">🏠 小黑屋互動設定（鈴鐺／花束／錄音唱片機）</div>
+
+                            <div class="room-bell-stat-row">
+                                <span>🔔 思念鈴鐺：共搖了 <strong>${roomCfg.bellCount}</strong> 次${roomCfg.lastBellAt ? `（最近：${escapeHtml(formatTaipeiDateTimeParts(roomCfg.lastBellAt).label)}）` : ""}</span>
+                                <button type="button" class="btn-sm" style="font-size:11px; padding:2px 8px;" onclick="resetRoomBellCount('${safeKeyJs}')">歸零</button>
+                            </div>
+
+                            <div class="room-bouquet-admin-row">
+                                <img id="room-bouquet-thumb-${escapeHtml(k)}" src="${escapeAttr(getBouquetById(roomCfg.bouquetType).img)}" alt="花束預覽" class="room-bouquet-admin-thumb" />
+                                <div class="room-bouquet-admin-fields">
+                                    <label class="room-pf-field">
+                                        <span>💐 花束品種</span>
+                                        <select id="room-bouquet-type-${escapeHtml(k)}" onchange="updateRoomBouquetSetting('${safeKeyJs}')">
+                                            ${BOUQUET_CATALOG.map(b => `<option value="${escapeAttr(b.id)}" ${roomCfg.bouquetType === b.id ? "selected" : ""}>${escapeHtml(b.name)}（${escapeHtml(b.meaning)}）</option>`).join("")}
+                                        </select>
+                                    </label>
+                                    <label class="room-pf-field" style="margin-top:4px;">
+                                        <span>花束小卡留言（選填，留空則用該品種預設純愛小語，支援 <code>{name}</code>）</span>
+                                        <textarea id="room-bouquet-note-${escapeHtml(k)}" class="modal-textarea" rows="2" style="margin:0; font-size:12px;" placeholder="例如：親愛的{name}，這束花替我陪你..." onchange="updateRoomBouquetSetting('${safeKeyJs}')">${escapeHtml(roomCfg.bouquetNote)}</textarea>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="room-voice-admin-box">
+                                <div class="room-voice-admin-head">🎙️ 復古黑膠唱片機（只放游泉語音，無 BGM，播放時自動加上糊糊沙沙錄音機音效）</div>
+                                <div class="room-voice-controls">
+                                    <input id="room-voice-title-${escapeHtml(k)}" type="text" class="room-voice-title-input" placeholder="錄音標題（例如：晚安、聖誕語音）" />
+                                    <button id="room-voice-rec-btn-${escapeHtml(k)}" type="button" class="btn-sm voice-rec-btn" onclick="toggleRoomVoiceRecord('${safeKeyJs}')">🎙️ 開始錄音</button>
+                                    <label class="btn-sm" style="margin:0; cursor:pointer; display:inline-flex; align-items:center;">
+                                        <span>📁 上傳音檔</span>
+                                        <input type="file" accept="audio/*" style="display:none;" onchange="handleRoomVoiceFileSelect('${safeKeyJs}', this)" />
+                                    </label>
+                                </div>
+                                <div id="room-voice-pending-${escapeHtml(k)}" class="room-voice-pending hidden"></div>
+                                <div class="room-voice-track-list" id="room-voice-list-${escapeHtml(k)}">
+                                    ${roomCfg.voiceTracks.length === 0
+                                        ? `<div style="font-size:11px; color:var(--muted);">尚未新增語音唱片。錄音或上傳後會存在你的 Google 雲端硬碟。</div>`
+                                        : roomCfg.voiceTracks.map(t => `
+                                            <div class="room-voice-track-item">
+                                                <span class="room-voice-track-name">🎵 ${escapeHtml(t.title || "游泉語音")} ${t.durationSec ? `<small>(${formatDurationSec(t.durationSec)})</small>` : ""}</span>
+                                                <div style="display:flex; gap:4px;">
+                                                    <button type="button" class="btn-sm" style="font-size:11px; padding:2px 7px;" onclick="previewSavedVoiceTrack('${escapeAttr(t.fileId)}', this)">▶ 試聽</button>
+                                                    <button type="button" class="btn-sm btn-sm-danger" style="font-size:11px; padding:2px 7px;" onclick="deleteRoomVoiceTrack('${safeKeyJs}', '${escapeAttr(t.id)}')">🗑</button>
+                                                </div>
+                                            </div>
+                                        `).join("")}
+                                </div>
+                            </div>
+                        </div>
+
                         ${cardItems}
                         
                         <!-- 在特定房號底下追加上傳與寫信 -->
@@ -2584,28 +2816,37 @@ function renderAdminSavedList(filterQuery = "", clearedRoomKey = null) {
 
 const IMGBB_API_KEY = "a4da89e76d7727a739381bee17721baa";
 let _gasDriveSupported = null;
+let _gasAudioSupported = null;
 
 async function checkGasDriveSupport(force = false) {
     if (!CLOUD_SYNC_ENDPOINT) {
         _gasDriveSupported = false;
+        _gasAudioSupported = false;
         return false;
     }
-    if (!force && _gasDriveSupported !== null) {
+    if (!force && _gasDriveSupported !== null && _gasAudioSupported !== null) {
         return _gasDriveSupported;
     }
     try {
         const res = await fetch(`${CLOUD_SYNC_ENDPOINT}?_action=version&t=${Date.now()}`, { cache: "no-store" });
         const text = await res.text();
         const parsed = JSON.parse(text);
-        _gasDriveSupported = Boolean(parsed && Array.isArray(parsed.features) && parsed.features.includes("upload_image"));
+        const feats = (parsed && Array.isArray(parsed.features)) ? parsed.features : [];
+        _gasDriveSupported = feats.includes("upload_image");
+        _gasAudioSupported = feats.includes("upload_audio");
     } catch (_) {
         _gasDriveSupported = false;
+        _gasAudioSupported = false;
     }
     const statusEl = document.getElementById("admin-cloud-status-text");
     if (statusEl) {
-        statusEl.textContent = _gasDriveSupported
-            ? "☁️ 雲端同步＋Google 雲端硬碟圖床已啟用"
-            : "☁️ 雲端同步中（待更新 GAS 後自動啟用 Google 雲端硬碟圖床）";
+        if (_gasDriveSupported && _gasAudioSupported) {
+            statusEl.textContent = "☁️ 雲端同步＋圖床＋語音唱片已啟用";
+        } else if (_gasDriveSupported) {
+            statusEl.textContent = "☁️ 雲端同步＋圖床已啟用（待更新 GAS 啟用語音唱片上傳）";
+        } else {
+            statusEl.textContent = "☁️ 雲端同步中（待更新 GAS 後自動啟用圖床與語音）";
+        }
     }
     return _gasDriveSupported;
 }
@@ -2779,12 +3020,18 @@ function syncVisibleRoomInputsIntoData(allData, key) {
     const genderEl = document.getElementById(`room-gender-${key}`);
     const emailEl = document.getElementById(`room-email-${key}`);
     const autoEl = document.getElementById(`room-auto-${key}`);
-    if (nameEl || genderEl || emailEl || autoEl) {
+    const bouquetTypeEl = document.getElementById(`room-bouquet-type-${key}`);
+    const bouquetNoteEl = document.getElementById(`room-bouquet-note-${key}`);
+    if (nameEl || genderEl || emailEl || autoEl || bouquetTypeEl || bouquetNoteEl) {
         const cfg = ensureRoomConfig(allData[key]);
         if (nameEl) cfg.playerName = nameEl.value.trim() || "畔";
         if (genderEl) cfg.youquanGender = genderEl.value === "M" ? "M" : "F";
         if (emailEl) cfg.playerEmail = emailEl.value.trim();
         if (autoEl) cfg.autoHolidayMail = Boolean(autoEl.checked);
+        if (bouquetTypeEl && BOUQUET_CATALOG.some(b => b.id === bouquetTypeEl.value)) {
+            cfg.bouquetType = bouquetTypeEl.value;
+        }
+        if (bouquetNoteEl) cfg.bouquetNote = bouquetNoteEl.value;
     }
 }
 
@@ -3772,6 +4019,7 @@ function getRoomLetters(allData, roomKey, includeScheduled = isYouquanAdminMode)
 }
 
 function refreshEnvelopeCardBadge(roomKey) {
+    updateSecretRoomHotspotBadges(roomKey);
     const envelopeCard = document.getElementById("room-envelope-card");
     if (!envelopeCard) return;
     const allData = getMemoriesData();
@@ -4349,4 +4597,981 @@ window.sendHolidayScheduleNow = function(idx) {
     renderAdminHolidaySection();
     renderAdminSavedList();
     showToast(`📨 已成功群發「${schedule.title}」給 ${count} 個房間！`);
+};
+
+// ═══════════════════════════════════════════════════════════════
+// 小黑屋互動房間（手繪復古房間場景、花束、黃銅思念鈴鐺、復古黑膠錄音機）
+// ═══════════════════════════════════════════════════════════════
+
+function formatDurationSec(sec) {
+    const s = Math.max(0, Math.round(Number(sec || 0)));
+    const mm = String(Math.floor(s / 60)).padStart(2, "0");
+    const ss = String(s % 60).padStart(2, "0");
+    return `${mm}:${ss}`;
+}
+
+// Web Audio 黃銅手搖鈴鐺合成音效（清脆微柔、零外部音檔）
+function playBrassBellSFX() {
+    try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        if (ctx.state === "suspended") ctx.resume().catch(() => {});
+        const now = ctx.currentTime;
+        const partials = [
+            { freq: 1180, amp: 0.16, dur: 1.4 },
+            { freq: 2375, amp: 0.08, dur: 0.95 },
+            { freq: 3560, amp: 0.045, dur: 0.65 },
+            { freq: 4790, amp: 0.02, dur: 0.45 }
+        ];
+        partials.forEach((p, idx) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = idx === 0 ? "sine" : "triangle";
+            osc.frequency.setValueAtTime(p.freq, now);
+            g.gain.setValueAtTime(0.0001, now);
+            g.gain.exponentialRampToValueAtTime(p.amp, now + 0.012);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + p.dur);
+            osc.connect(g);
+            g.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + p.dur + 0.05);
+        });
+    } catch (e) {
+        console.warn("Bell SFX skipped:", e);
+    }
+}
+
+// 復古錄音機／黑膠音效引擎：人聲微悶暖糊＋輕柔磁帶沙沙底噪＋極輕針尖細響
+const _gasAudioCache = new Map();
+const VintageVinylEngine = {
+    _ctx: null,
+    _voiceSource: null,
+    _noiseSource: null,
+    _masterGain: null,
+    _progressTimer: null,
+    _startedAt: 0,
+    _duration: 0,
+    _isPlaying: false,
+    _activeKey: null,
+    _onEndedCb: null,
+    _onProgressCb: null,
+    _noiseBuffer: null,
+    _tapeCurve: null,
+
+    _getCtx() {
+        const ctx = getAudioContext();
+        if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+        return ctx;
+    },
+
+    _makeTapeCurve(k = 18) {
+        if (this._tapeCurve) return this._tapeCurve;
+        const n = 2048;
+        const curve = new Float32Array(n);
+        for (let i = 0; i < n; i++) {
+            const x = (i * 2) / n - 1;
+            curve[i] = ((3 + k) * x * 20 * (Math.PI / 180)) / (Math.PI + k * Math.abs(x));
+        }
+        this._tapeCurve = curve;
+        return curve;
+    },
+
+    _getNoiseBuffer(ctx) {
+        if (this._noiseBuffer) return this._noiseBuffer;
+        const len = Math.floor(ctx.sampleRate * 4);
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        // 粉紅感溫潤底噪 + 稀疏極輕黑膠針尖塵粒細響
+        let b0 = 0, b1 = 0, b2 = 0;
+        for (let i = 0; i < len; i++) {
+            const white = Math.random() * 2 - 1;
+            b0 = 0.997 * b0 + white * 0.029;
+            b1 = 0.985 * b1 + white * 0.032;
+            b2 = 0.950 * b2 + white * 0.048;
+            let sample = (b0 + b1 + b2 + white * 0.14) * 0.42;
+            if (Math.random() < 0.00055) {
+                sample += (Math.random() * 2 - 1) * 0.32;
+            }
+            data[i] = Math.max(-1, Math.min(1, sample));
+        }
+        this._noiseBuffer = buf;
+        return buf;
+    },
+
+    stop() {
+        if (this._progressTimer) {
+            clearInterval(this._progressTimer);
+            this._progressTimer = null;
+        }
+        const ctx = getAudioContext();
+        const master = this._masterGain;
+        const vSrc = this._voiceSource;
+        const nSrc = this._noiseSource;
+        this._voiceSource = null;
+        this._noiseSource = null;
+        this._masterGain = null;
+        this._isPlaying = false;
+        this._activeKey = null;
+
+        if (master && ctx) {
+            try {
+                const t = ctx.currentTime;
+                master.gain.cancelScheduledValues(t);
+                master.gain.setValueAtTime(Math.max(master.gain.value, 0.0001), t);
+                master.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+            } catch (_) {}
+        }
+        setTimeout(() => {
+            try { if (vSrc) vSrc.stop(); } catch (_) {}
+            try { if (nSrc) nSrc.stop(); } catch (_) {}
+        }, 200);
+    },
+
+    async _playArrayBuffer(arrayBuffer, activeKey, onProgress, onEnded) {
+        this.stop();
+        // 播放語音唱片時暫停原本背景 BGM（純語音體驗）
+        if (typeof bgm !== "undefined" && bgm && !bgm.paused) {
+            try {
+                bgm.pause();
+                isBgmOn = false;
+                if (typeof updateAudioButton === "function") updateAudioButton();
+            } catch (_) {}
+        }
+
+        const ctx = this._getCtx();
+        if (!ctx) throw new Error("此瀏覽器不支援音訊播放");
+
+        const decoded = await ctx.decodeAudioData(arrayBuffer.slice(0));
+        const master = ctx.createGain();
+        master.gain.setValueAtTime(0.95, ctx.currentTime);
+        master.connect(ctx.destination);
+
+        // 人聲復古濾鏡鏈：收高頻低頻、中頻略提、溫和類比飽和
+        const hp = ctx.createBiquadFilter();
+        hp.type = "highpass";
+        hp.frequency.value = 280;
+        hp.Q.value = 0.8;
+
+        const peak = ctx.createBiquadFilter();
+        peak.type = "peaking";
+        peak.frequency.value = 1250;
+        peak.Q.value = 1.1;
+        peak.gain.value = 3.5;
+
+        const lp = ctx.createBiquadFilter();
+        lp.type = "lowpass";
+        lp.frequency.value = 3300;
+        lp.Q.value = 0.7;
+
+        const shaper = ctx.createWaveShaper();
+        shaper.curve = this._makeTapeCurve(18);
+        shaper.oversample = "2x";
+
+        const voiceGain = ctx.createGain();
+        voiceGain.gain.value = 1.15;
+
+        const vSrc = ctx.createBufferSource();
+        vSrc.buffer = decoded;
+        vSrc.connect(hp);
+        hp.connect(peak);
+        peak.connect(lp);
+        lp.connect(shaper);
+        shaper.connect(voiceGain);
+        voiceGain.connect(master);
+
+        // 沙沙磁帶底噪層（循環）
+        const nFilter = ctx.createBiquadFilter();
+        nFilter.type = "bandpass";
+        nFilter.frequency.value = 2600;
+        nFilter.Q.value = 0.65;
+
+        const nGain = ctx.createGain();
+        nGain.gain.value = 0.065;
+
+        const nSrc = ctx.createBufferSource();
+        nSrc.buffer = this._getNoiseBuffer(ctx);
+        nSrc.loop = true;
+        nSrc.connect(nFilter);
+        nFilter.connect(nGain);
+        nGain.connect(master);
+
+        const leadIn = 0.35; // 唱針落下後的細微沙沙前奏
+        const now = ctx.currentTime;
+        nSrc.start(now);
+        vSrc.start(now + leadIn);
+
+        this._ctx = ctx;
+        this._voiceSource = vSrc;
+        this._noiseSource = nSrc;
+        this._masterGain = master;
+        this._startedAt = now + leadIn;
+        this._duration = decoded.duration;
+        this._isPlaying = true;
+        this._activeKey = activeKey;
+        this._onEndedCb = onEnded || null;
+        this._onProgressCb = onProgress || null;
+
+        this._progressTimer = setInterval(() => {
+            if (!this._isPlaying) return;
+            const elapsed = Math.max(0, Math.min(this._duration, ctx.currentTime - this._startedAt));
+            if (typeof this._onProgressCb === "function") {
+                this._onProgressCb(elapsed, this._duration);
+            }
+        }, 120);
+
+        vSrc.onended = () => {
+            if (this._voiceSource !== vSrc) return;
+            const cb = this._onEndedCb;
+            this.stop();
+            if (typeof cb === "function") cb();
+        };
+    },
+
+    async playBlobWithVintageEffect(blob, onProgress, onEnded) {
+        const ab = await blob.arrayBuffer();
+        return this._playArrayBuffer(ab, "blob_" + Date.now(), onProgress, onEnded);
+    },
+
+    async fetchAudioArrayBufferByFileId(fileId) {
+        if (_gasAudioCache.has(fileId)) {
+            return _gasAudioCache.get(fileId);
+        }
+        if (!CLOUD_SYNC_ENDPOINT) throw new Error("尚未設定雲端端點");
+        const res = await fetch(`${CLOUD_SYNC_ENDPOINT}?_action=get_audio&id=${encodeURIComponent(fileId)}`, { cache: "force-cache" });
+        if (!res.ok) throw new Error("語音載入失敗 (" + res.status + ")");
+        const data = await res.json();
+        if (!data || data.status !== "success" || !data.dataUrl) {
+            throw new Error(data?.message || "無法讀取語音檔案");
+        }
+        const b64 = String(data.dataUrl).split(",")[1] || "";
+        const binStr = atob(b64);
+        const bytes = new Uint8Array(binStr.length);
+        for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+        _gasAudioCache.set(fileId, bytes.buffer);
+        return bytes.buffer;
+    },
+
+    async playVoiceTrackByFileId(fileId, onProgress, onEnded) {
+        const ab = await this.fetchAudioArrayBufferByFileId(fileId);
+        return this._playArrayBuffer(ab, fileId, onProgress, onEnded);
+    }
+};
+
+// 動態建置與升級小黑屋房間主畫面與 3 個專屬互動彈窗（確保 4 個 HTML 頁完全一致）
+let _roomUiInitialized = false;
+function ensureSecretRoomUI() {
+    const screenEl = document.getElementById("secret-pan-screen");
+    if (!screenEl) return;
+
+    let wallEl = document.getElementById("polaroid-wall");
+    if (!document.getElementById("secret-room-stage")) {
+        // 先暫存原本的返回按鈕與 #polaroid-wall，避免遺失綁定事件
+        const existingBackBtn = document.getElementById("secret-back-button");
+        const existingAdminBtn = document.getElementById("secret-to-admin-button");
+
+        const shell = document.createElement("div");
+        shell.className = "secret-room-shell";
+        shell.innerHTML = `
+            <div class="secret-room-topbar">
+                <span class="secret-room-title" id="secret-admin-trigger-room">游泉與畔的秘密基地</span>
+                <div class="secret-room-top-actions" id="secret-room-top-actions"></div>
+            </div>
+            <div id="secret-room-stage-wrap" class="secret-room-stage-wrap">
+                <div id="secret-room-stage" class="secret-room-stage">
+                    <img src="assets/secret_room_bg.jpg" alt="秘密房間" class="secret-room-bg-img" draggable="false" />
+                    ${ROOM_HOTSPOTS.map(h => `
+                        <button type="button"
+                                class="room-hotspot room-hotspot-${h.id}"
+                                id="room-hotspot-${h.id}"
+                                style="left: ${h.left}%; top: ${h.top}%;"
+                                onclick="handleSecretRoomHotspot('${h.id}')"
+                                aria-label="${h.label}">
+                            <span class="room-hotspot-dot"></span>
+                            <span class="room-hotspot-label">${h.icon} ${h.label}</span>
+                            ${h.id === "letter" ? `<span id="room-hotspot-letter-badge" class="room-hotspot-badge hidden"></span>` : ""}
+                            ${h.id === "vinyl" ? `<span id="room-hotspot-vinyl-badge" class="room-hotspot-badge room-hotspot-badge-gold hidden">♪</span>` : ""}
+                        </button>
+                    `).join("")}
+                    <div id="room-bell-toast" class="room-bell-toast hidden"></div>
+                </div>
+            </div>
+        `;
+
+        // 保留既有隱藏的按鈕並移動到頂欄
+        const topActions = shell.querySelector("#secret-room-top-actions");
+        if (existingAdminBtn) {
+            existingAdminBtn.className = "room-top-btn";
+            topActions.appendChild(existingAdminBtn);
+        }
+        if (existingBackBtn) {
+            existingBackBtn.className = "room-top-btn";
+            topActions.appendChild(existingBackBtn);
+        }
+
+        // 建立照片牆專屬彈窗，將原本的 #polaroid-wall 完整移入（100% 保留原有拖曳、排版、放大功能）
+        let pwModal = document.getElementById("room-photowall-modal");
+        if (!pwModal) {
+            pwModal = document.createElement("div");
+            pwModal.id = "room-photowall-modal";
+            pwModal.className = "modal-overlay hidden room-photowall-overlay";
+            pwModal.innerHTML = `
+                <div class="room-modal-card room-photowall-card" onclick="event.stopPropagation()">
+                    <div class="room-modal-head">
+                        <h3>🖼️ 記憶照片牆</h3>
+                        <button type="button" class="lightbox-close-btn" style="position:static;" onclick="closeSecretRoomModal('room-photowall-modal')" aria-label="關閉">&times;</button>
+                    </div>
+                    <div class="room-photowall-scroll" id="room-photowall-scroll"></div>
+                </div>
+            `;
+            pwModal.addEventListener("click", (e) => {
+                if (e.target === pwModal) closeSecretRoomModal("room-photowall-modal");
+            });
+            document.body.appendChild(pwModal);
+        }
+        const pwScroll = pwModal.querySelector("#room-photowall-scroll");
+        if (wallEl && pwScroll) {
+            pwScroll.appendChild(wallEl);
+        }
+
+        // 清空並放入房間主畫面
+        screenEl.innerHTML = "";
+        screenEl.appendChild(shell);
+
+        // 管理員入口仍可從房間標題點擊觸發（非管理員預覽時）
+        const titleTrigger = shell.querySelector("#secret-admin-trigger-room");
+        if (titleTrigger && !document.body.contains(document.getElementById("youquan-admin-modal"))) {
+            titleTrigger.style.cursor = "pointer";
+            titleTrigger.addEventListener("click", checkAdminAuthAndOpen);
+        }
+    }
+
+    if (!_roomUiInitialized) {
+        _roomUiInitialized = true;
+
+        if (!document.getElementById("room-bouquet-modal")) {
+            const bModal = document.createElement("div");
+            bModal.id = "room-bouquet-modal";
+            bModal.className = "modal-overlay hidden";
+            bModal.style.zIndex = "9998";
+            bModal.innerHTML = `
+                <div class="room-modal-card bouquet-modal-card" onclick="event.stopPropagation()">
+                    <button type="button" class="lightbox-close-btn" onclick="closeSecretRoomModal('room-bouquet-modal')" aria-label="關閉">&times;</button>
+                    <div class="bouquet-stage" id="bouquet-stage" onclick="triggerBouquetPetalTap()" title="輕點花束">
+                        <img id="bouquet-modal-img" src="assets/flowers/white_rose.jpg" alt="游泉留下的花束" class="bouquet-modal-img" />
+                        <div id="bouquet-petal-layer" class="bouquet-petal-layer"></div>
+                    </div>
+                    <div class="bouquet-meta">
+                        <h3 id="bouquet-modal-name">白玫瑰</h3>
+                        <div id="bouquet-modal-meaning" class="bouquet-meaning"></div>
+                    </div>
+                    <div id="bouquet-modal-note" class="bouquet-note"></div>
+                    <div id="bouquet-whisper-line" class="bouquet-whisper-line">輕點花束，聽聽游泉留下的那句悄悄話</div>
+                </div>
+            `;
+            bModal.addEventListener("click", (e) => {
+                if (e.target === bModal) closeSecretRoomModal("room-bouquet-modal");
+            });
+            document.body.appendChild(bModal);
+        }
+
+        if (!document.getElementById("room-vinyl-modal")) {
+            const vModal = document.createElement("div");
+            vModal.id = "room-vinyl-modal";
+            vModal.className = "modal-overlay hidden";
+            vModal.style.zIndex = "9998";
+            vModal.innerHTML = `
+                <div class="room-modal-card vinyl-modal-card" onclick="event.stopPropagation()">
+                    <button type="button" class="lightbox-close-btn" onclick="closeSecretRoomModal('room-vinyl-modal')" aria-label="關閉">&times;</button>
+                    <h3 style="margin:0 0 6px 0; color:#f3e1c3;">🎵 復古留聲機</h3>
+                    <div class="vinyl-subtitle">舊式磁帶濾鏡・輕微沙沙底噪</div>
+                    <div class="vinyl-turntable">
+                        <div id="vinyl-disc" class="vinyl-disc">
+                            <div class="vinyl-disc-label">
+                                <span id="vinyl-label-title">游泉</span>
+                            </div>
+                        </div>
+                        <div id="vinyl-tonearm" class="vinyl-tonearm"></div>
+                    </div>
+                    <div id="vinyl-now-playing" class="vinyl-now-playing">選擇一段錄音播放</div>
+                    <div class="vinyl-progress-wrap">
+                        <div id="vinyl-progress-bar" class="vinyl-progress-bar"></div>
+                    </div>
+                    <div class="vinyl-time-row">
+                        <span id="vinyl-time-cur">00:00</span>
+                        <span id="vinyl-time-dur">00:00</span>
+                    </div>
+                    <div class="vinyl-main-controls">
+                        <button type="button" id="vinyl-play-btn" class="vinyl-play-btn" onclick="toggleVinylPlayCurrent()">▶ 播放</button>
+                    </div>
+                    <div id="vinyl-track-list" class="vinyl-track-list"></div>
+                </div>
+            `;
+            vModal.addEventListener("click", (e) => {
+                if (e.target === vModal) closeSecretRoomModal("room-vinyl-modal");
+            });
+            document.body.appendChild(vModal);
+        }
+    }
+}
+
+window.closeSecretRoomModal = function(modalId) {
+    const el = document.getElementById(modalId);
+    if (el) el.classList.add("hidden");
+    if (modalId === "room-vinyl-modal") {
+        VintageVinylEngine.stop();
+        updateVinylVisualState(false);
+    }
+};
+
+function updateSecretRoomHotspotBadges(roomKey) {
+    const allData = getMemoriesData();
+    const resolvedKey = allData[roomKey]
+        ? roomKey
+        : Object.keys(allData).find(k => k.toLowerCase() === String(roomKey || "").toLowerCase());
+    if (!resolvedKey) return;
+
+    const letters = getRoomLetters(allData, resolvedKey, false);
+    const unreadCount = letters.filter(l => !l.opened).length;
+    const badgeEl = document.getElementById("room-hotspot-letter-badge");
+    if (badgeEl) {
+        if (unreadCount > 0) {
+            badgeEl.textContent = String(unreadCount);
+            badgeEl.classList.remove("hidden");
+        } else {
+            badgeEl.classList.add("hidden");
+        }
+    }
+
+    const cfg = getRoomConfig(allData[resolvedKey]);
+    const vinylBadge = document.getElementById("room-hotspot-vinyl-badge");
+    if (vinylBadge) {
+        if (cfg.voiceTracks.length > 0) vinylBadge.classList.remove("hidden");
+        else vinylBadge.classList.add("hidden");
+    }
+}
+
+window.handleSecretRoomHotspot = function(hotspotId) {
+    const roomKey = activeSecretKey;
+    if (!roomKey) return;
+
+    if (hotspotId === "photowall") {
+        playPaperSFX();
+        const modal = document.getElementById("room-photowall-modal");
+        if (modal) modal.classList.remove("hidden");
+        return;
+    }
+
+    if (hotspotId === "letter") {
+        const allData = getMemoriesData();
+        const letters = getRoomLetters(allData, roomKey, isYouquanAdminMode);
+        if (letters.length === 0) {
+            playPaperSFX();
+            showToast("書桌上的信封還是空的，游泉的下一封信正在路上。");
+            return;
+        }
+        playPaperSFX();
+        openPlayerLetterModal(roomKey);
+        return;
+    }
+
+    if (hotspotId === "bouquet") {
+        openRoomBouquetModal(roomKey);
+        return;
+    }
+
+    if (hotspotId === "vinyl") {
+        openRoomVinylModal(roomKey);
+        return;
+    }
+
+    if (hotspotId === "bell") {
+        ringRoomBell(roomKey);
+        return;
+    }
+};
+
+// ── 花束互動彈窗（選項 A）──────────────────────────────────────
+let _bouquetWhisperIdx = 0;
+function openRoomBouquetModal(roomKey) {
+    const allData = getMemoriesData();
+    const cfg = getRoomConfig(allData[roomKey] || []);
+    const bouquet = getBouquetById(cfg.bouquetType);
+    const name = cfg.playerName || "畔";
+    const defaultNote = cfg.youquanGender === "M" ? bouquet.defaultNoteMale : bouquet.defaultNoteFemale;
+    const noteText = (cfg.bouquetNote || "").trim()
+        ? cfg.bouquetNote.replace(/\{name\}|\{\{name\}\}/g, name)
+        : defaultNote.replace(/\{name\}|\{\{name\}\}/g, name);
+
+    const imgEl = document.getElementById("bouquet-modal-img");
+    const nameEl = document.getElementById("bouquet-modal-name");
+    const meaningEl = document.getElementById("bouquet-modal-meaning");
+    const noteEl = document.getElementById("bouquet-modal-note");
+    const whisperEl = document.getElementById("bouquet-whisper-line");
+    if (imgEl) imgEl.src = bouquet.img;
+    if (nameEl) nameEl.textContent = bouquet.name;
+    if (meaningEl) meaningEl.textContent = `「${bouquet.meaning}」`;
+    if (noteEl) noteEl.textContent = noteText;
+    if (whisperEl) whisperEl.textContent = "輕點花束，聽聽游泉留下的那句悄悄話";
+
+    playPaperSFX();
+    const modal = document.getElementById("room-bouquet-modal");
+    if (modal) modal.classList.remove("hidden");
+    triggerBouquetPetalTap(true);
+}
+
+window.triggerBouquetPetalTap = function(silentWhisper = false) {
+    const roomKey = activeSecretKey;
+    const allData = getMemoriesData();
+    const cfg = getRoomConfig(allData[roomKey] || []);
+    const bouquet = getBouquetById(cfg.bouquetType);
+    const layer = document.getElementById("bouquet-petal-layer");
+    if (layer) {
+        const count = silentWhisper ? 8 : 12;
+        for (let i = 0; i < count; i++) {
+            const p = document.createElement("span");
+            p.className = "falling-petal";
+            const color = bouquet.petalColors[i % bouquet.petalColors.length];
+            p.style.background = color;
+            p.style.left = `${15 + Math.random() * 70}%`;
+            p.style.animationDelay = `${Math.random() * 0.45}s`;
+            p.style.animationDuration = `${2.2 + Math.random() * 1.4}s`;
+            p.style.setProperty("--drift", `${(Math.random() * 60 - 30).toFixed(1)}px`);
+            p.style.setProperty("--spin", `${(Math.random() * 240 - 120).toFixed(0)}deg`);
+            layer.appendChild(p);
+            setTimeout(() => p.remove(), 4200);
+        }
+    }
+    if (!silentWhisper) {
+        playPaperSFX();
+        const whispers = cfg.youquanGender === "M" ? bouquet.tapWhispersMale : bouquet.tapWhispersFemale;
+        const line = whispers[_bouquetWhisperIdx % whispers.length];
+        _bouquetWhisperIdx += 1;
+        const whisperEl = document.getElementById("bouquet-whisper-line");
+        if (whisperEl) {
+            whisperEl.textContent = line;
+            whisperEl.classList.remove("is-pop");
+            void whisperEl.offsetWidth;
+            whisperEl.classList.add("is-pop");
+        }
+    }
+};
+
+// ── 黃銅思念鈴鐺（只累計次數 synced to cloud，不發即時 Email）────
+let _bellPushTimer = null;
+let _bellToastTimer = null;
+let _bellWhisperIdx = 0;
+
+function ringRoomBell(roomKey) {
+    playBrassBellSFX();
+    const hotspot = document.getElementById("room-hotspot-bell");
+    if (hotspot) {
+        hotspot.classList.remove("is-ringing");
+        void hotspot.offsetWidth;
+        hotspot.classList.add("is-ringing");
+        setTimeout(() => hotspot.classList.remove("is-ringing"), 700);
+    }
+
+    const allData = getMemoriesData();
+    const resolvedKey = allData[roomKey]
+        ? roomKey
+        : Object.keys(allData).find(k => k.toLowerCase() === String(roomKey || "").toLowerCase());
+    if (!resolvedKey) return;
+
+    const cfg = ensureRoomConfig(allData[resolvedKey]);
+    const list = cfg.youquanGender === "M" ? BELL_WHISPERS.M : BELL_WHISPERS.F;
+    const msg = list[_bellWhisperIdx % list.length];
+    _bellWhisperIdx += 1;
+
+    // 只有一般玩家（非後台預覽）點擊才累計次數，避免自己測試弄髒統計
+    if (!isYouquanAdminMode) {
+        cfg.bellCount = Math.max(0, Number(cfg.bellCount || 0)) + 1;
+        cfg.lastBellAt = Date.now();
+        saveMemoriesData(allData, false);
+        clearTimeout(_bellPushTimer);
+        _bellPushTimer = setTimeout(() => {
+            saveMemoriesData(getMemoriesData(), true, false, true);
+        }, 1500);
+    }
+
+    const toastEl = document.getElementById("room-bell-toast");
+    if (toastEl) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove("hidden", "is-showing");
+        void toastEl.offsetWidth;
+        toastEl.classList.add("is-showing");
+        clearTimeout(_bellToastTimer);
+        _bellToastTimer = setTimeout(() => {
+            toastEl.classList.remove("is-showing");
+            toastEl.classList.add("hidden");
+        }, 5200);
+    }
+}
+
+// ── 復古黑膠唱片機彈窗（純語音，無 BGM）─────────────────────────
+let _vinylTracks = [];
+let _vinylSelectedIdx = 0;
+
+function updateVinylVisualState(isPlaying, curSec = 0, durSec = 0) {
+    const disc = document.getElementById("vinyl-disc");
+    const arm = document.getElementById("vinyl-tonearm");
+    const playBtn = document.getElementById("vinyl-play-btn");
+    const bar = document.getElementById("vinyl-progress-bar");
+    const curEl = document.getElementById("vinyl-time-cur");
+    const durEl = document.getElementById("vinyl-time-dur");
+    if (disc) disc.classList.toggle("is-spinning", Boolean(isPlaying));
+    if (arm) arm.classList.toggle("is-playing", Boolean(isPlaying));
+    if (playBtn) playBtn.textContent = isPlaying ? "⏹ 停止" : "▶ 播放";
+    if (bar) {
+        const pct = durSec > 0 ? Math.min(100, (curSec / durSec) * 100) : 0;
+        bar.style.width = `${pct.toFixed(1)}%`;
+    }
+    if (curEl) curEl.textContent = formatDurationSec(curSec);
+    if (durEl) durEl.textContent = formatDurationSec(durSec);
+}
+
+function openRoomVinylModal(roomKey) {
+    const allData = getMemoriesData();
+    const cfg = getRoomConfig(allData[roomKey] || []);
+    _vinylTracks = cfg.voiceTracks || [];
+    _vinylSelectedIdx = 0;
+
+    renderVinylTrackList();
+    updateVinylVisualState(false, 0, _vinylTracks[0]?.durationSec || 0);
+
+    const nowEl = document.getElementById("vinyl-now-playing");
+    const lblEl = document.getElementById("vinyl-label-title");
+    const playBtn = document.getElementById("vinyl-play-btn");
+    if (_vinylTracks.length === 0) {
+        if (nowEl) nowEl.textContent = "唱片機上還沒有放置語音唱片";
+        if (lblEl) lblEl.textContent = "空白";
+        if (playBtn) playBtn.disabled = true;
+    } else {
+        const first = _vinylTracks[0];
+        if (nowEl) nowEl.textContent = `準備播放：${first.title || "游泉語音"}`;
+        if (lblEl) lblEl.textContent = (first.title || "游泉").slice(0, 4);
+        if (playBtn) playBtn.disabled = false;
+    }
+
+    playPaperSFX();
+    const modal = document.getElementById("room-vinyl-modal");
+    if (modal) modal.classList.remove("hidden");
+}
+
+function renderVinylTrackList() {
+    const listEl = document.getElementById("vinyl-track-list");
+    if (!listEl) return;
+    if (_vinylTracks.length === 0) {
+        listEl.innerHTML = `<div class="vinyl-empty-note">游泉還沒把新的聲音錄進來。<br>過陣子再回來轉動它吧。</div>`;
+        return;
+    }
+    listEl.innerHTML = _vinylTracks.map((t, idx) => `
+        <button type="button" class="vinyl-track-btn ${idx === _vinylSelectedIdx ? "active" : ""}" onclick="selectAndPlayVinylTrack(${idx})">
+            <span>♪ ${escapeHtml(t.title || "游泉語音")}</span>
+            <small>${t.durationSec ? formatDurationSec(t.durationSec) : ""}</small>
+        </button>
+    `).join("");
+}
+
+window.selectAndPlayVinylTrack = async function(idx) {
+    if (!_vinylTracks[idx]) return;
+    _vinylSelectedIdx = idx;
+    renderVinylTrackList();
+    await startVinylTrackPlayback(_vinylTracks[idx]);
+};
+
+window.toggleVinylPlayCurrent = async function() {
+    if (VintageVinylEngine._isPlaying) {
+        VintageVinylEngine.stop();
+        updateVinylVisualState(false, 0, _vinylTracks[_vinylSelectedIdx]?.durationSec || 0);
+        return;
+    }
+    const track = _vinylTracks[_vinylSelectedIdx];
+    if (!track) return;
+    await startVinylTrackPlayback(track);
+};
+
+async function startVinylTrackPlayback(track) {
+    const nowEl = document.getElementById("vinyl-now-playing");
+    const lblEl = document.getElementById("vinyl-label-title");
+    if (nowEl) nowEl.textContent = `載入唱盤中：${track.title || "游泉語音"}…`;
+    if (lblEl) lblEl.textContent = (track.title || "游泉").slice(0, 4);
+    try {
+        await VintageVinylEngine.playVoiceTrackByFileId(
+            track.fileId,
+            (cur, dur) => updateVinylVisualState(true, cur, dur),
+            () => {
+                updateVinylVisualState(false, 0, track.durationSec || 0);
+                if (nowEl) nowEl.textContent = `播放完畢：${track.title || "游泉語音"}`;
+            }
+        );
+        if (nowEl) nowEl.textContent = `正在播放：${track.title || "游泉語音"}`;
+        updateVinylVisualState(true, 0, track.durationSec || 0);
+    } catch (err) {
+        console.error("Vinyl playback error:", err);
+        updateVinylVisualState(false, 0, 0);
+        if (nowEl) nowEl.textContent = `無法播放語音：${err.message || "請稍後再試"}`;
+    }
+}
+
+// ── 後台小黑屋互動管理（鈴鐺歸零、花束切換、直接錄音／上傳）────
+window.resetRoomBellCount = function(key) {
+    if (!confirm(`確定要將房號「${key}」的思念鈴鐺次數歸零嗎？`)) return;
+    const allData = getMemoriesData();
+    if (!Array.isArray(allData[key])) return;
+    syncVisibleRoomInputsIntoData(allData, key);
+    const cfg = ensureRoomConfig(allData[key]);
+    cfg.bellCount = 0;
+    cfg.lastBellAt = 0;
+    cfg.bellResetAt = Date.now();
+    saveMemoriesData(allData, true, false, true);
+    const searchInput = document.getElementById("admin-search-input");
+    renderAdminSavedList(searchInput ? searchInput.value.trim() : "", key);
+    showToast(`🔔 已將「${key}」的搖鈴次數歸零`);
+};
+
+window.updateRoomBouquetSetting = function(key) {
+    const allData = getMemoriesData();
+    if (!Array.isArray(allData[key])) return;
+    syncVisibleRoomInputsIntoData(allData, key);
+    const cfg = getRoomConfig(allData[key]);
+    const thumb = document.getElementById(`room-bouquet-thumb-${key}`);
+    if (thumb) thumb.src = getBouquetById(cfg.bouquetType).img;
+    saveMemoriesData(allData, true, false);
+    showToast(`💐 已更新「${key}」的花束設定並同步雲端`);
+};
+
+const _roomVoiceRecorders = {};
+const _roomVoicePendingBlobs = {};
+
+function renderPendingVoiceBar(key) {
+    const box = document.getElementById(`room-voice-pending-${key}`);
+    if (!box) return;
+    const pending = _roomVoicePendingBlobs[key];
+    if (!pending) {
+        box.classList.add("hidden");
+        box.innerHTML = "";
+        return;
+    }
+    const safeKeyJs = escapeHtml(key).replace(/'/g, "\\'");
+    box.classList.remove("hidden");
+    box.innerHTML = `
+        <span>🎧 已準備語音（約 ${formatDurationSec(pending.durationSec)}）</span>
+        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            <button type="button" class="btn-sm" style="font-size:11px; padding:3px 8px;" onclick="previewPendingVoice('${safeKeyJs}')">🔊 試聽復古效果</button>
+            <button type="button" class="btn-sm holiday-btn-primary" style="font-size:11px; padding:3px 8px;" onclick="uploadPendingVoiceToRoom('${safeKeyJs}')">☁️ 上傳至唱片機</button>
+            <button type="button" class="btn-sm btn-sm-danger" style="font-size:11px; padding:3px 8px;" onclick="cancelPendingVoice('${safeKeyJs}')">✖ 取消</button>
+        </div>
+    `;
+}
+
+function getSupportedRecorderMime() {
+    if (typeof MediaRecorder === "undefined" || !MediaRecorder.isTypeSupported) return "";
+    const candidates = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
+    for (const m of candidates) {
+        if (MediaRecorder.isTypeSupported(m)) return m;
+    }
+    return "";
+}
+
+window.toggleRoomVoiceRecord = async function(key) {
+    const recState = _roomVoiceRecorders[key];
+    const btn = document.getElementById(`room-voice-rec-btn-${key}`);
+
+    if (recState && recState.recorder && recState.recorder.state === "recording") {
+        recState.recorder.stop();
+        if (recState.timer) clearInterval(recState.timer);
+        if (btn) {
+            btn.classList.remove("is-recording");
+            btn.textContent = "🎙️ 開始錄音";
+        }
+        return;
+    }
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+        alert("此裝置或瀏覽器不支援直接錄音，請改用「📁 上傳音檔」選擇錄音檔！");
+        return;
+    }
+
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const mimeType = getSupportedRecorderMime();
+        const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+        const chunks = [];
+        const startAt = Date.now();
+
+        recorder.ondataavailable = (e) => {
+            if (e.data && e.data.size > 0) chunks.push(e.data);
+        };
+        recorder.onstop = () => {
+            stream.getTracks().forEach(t => t.stop());
+            const durationSec = Math.max(1, Math.round((Date.now() - startAt) / 1000));
+            const finalMime = recorder.mimeType || mimeType || "audio/webm";
+            const blob = new Blob(chunks, { type: finalMime });
+            _roomVoicePendingBlobs[key] = { blob, mimeType: finalMime, durationSec };
+            delete _roomVoiceRecorders[key];
+            renderPendingVoiceBar(key);
+            showToast("🎙️ 錄音完成！可先試聽復古效果再上傳");
+        };
+
+        recorder.start();
+        const timer = setInterval(() => {
+            const elapsed = Math.round((Date.now() - startAt) / 1000);
+            if (btn) btn.textContent = `⏹ 停止錄音 (${formatDurationSec(elapsed)})`;
+        }, 500);
+        if (btn) {
+            btn.classList.add("is-recording");
+            btn.textContent = "⏹ 停止錄音 (00:00)";
+        }
+        _roomVoiceRecorders[key] = { recorder, timer };
+    } catch (err) {
+        console.error("錄音失敗:", err);
+        alert("無法取得麥克風權限，請允許瀏覽器使用麥克風，或改用「📁 上傳音檔」。");
+    }
+};
+
+window.handleRoomVoiceFileSelect = function(key, inputEl) {
+    const file = inputEl && inputEl.files && inputEl.files[0];
+    if (!file) return;
+    if (file.size > 7.5 * 1024 * 1024) {
+        alert("⚠️ 音檔超過 7.5MB 上限，請縮短錄音長度或壓縮後再上傳！");
+        inputEl.value = "";
+        return;
+    }
+    const probe = document.createElement("audio");
+    const objUrl = URL.createObjectURL(file);
+    probe.src = objUrl;
+    const finalize = (dur) => {
+        URL.revokeObjectURL(objUrl);
+        _roomVoicePendingBlobs[key] = {
+            blob: file,
+            mimeType: file.type || "audio/mpeg",
+            durationSec: Number.isFinite(dur) ? Math.round(dur) : 0
+        };
+        renderPendingVoiceBar(key);
+        showToast("📁 已選取音檔！可先試聽復古效果再上傳");
+    };
+    probe.onloadedmetadata = () => finalize(probe.duration);
+    probe.onerror = () => finalize(0);
+    inputEl.value = "";
+};
+
+window.previewPendingVoice = async function(key) {
+    const pending = _roomVoicePendingBlobs[key];
+    if (!pending) return;
+    try {
+        showToast("🔊 正在以復古錄音機效果試聽…");
+        await VintageVinylEngine.playBlobWithVintageEffect(pending.blob);
+    } catch (err) {
+        alert("無法解碼此音檔，請確認格式（建議 mp3 / m4a / webm）。");
+    }
+};
+
+window.previewSavedVoiceTrack = async function(fileId, btnEl) {
+    const orig = btnEl ? btnEl.textContent : "";
+    if (VintageVinylEngine._isPlaying && VintageVinylEngine._activeKey === fileId) {
+        VintageVinylEngine.stop();
+        if (btnEl) btnEl.textContent = "▶ 試聽";
+        return;
+    }
+    if (btnEl) btnEl.textContent = "⏳";
+    try {
+        await VintageVinylEngine.playVoiceTrackByFileId(fileId, null, () => {
+            if (btnEl) btnEl.textContent = orig || "▶ 試聽";
+        });
+        if (btnEl) btnEl.textContent = "⏹ 停止";
+    } catch (err) {
+        if (btnEl) btnEl.textContent = orig || "▶ 試聽";
+        alert("語音讀取失敗，請確認 GAS 已更新並重新部署。");
+    }
+};
+
+window.cancelPendingVoice = function(key) {
+    VintageVinylEngine.stop();
+    delete _roomVoicePendingBlobs[key];
+    renderPendingVoiceBar(key);
+};
+
+window.uploadPendingVoiceToRoom = async function(key) {
+    const pending = _roomVoicePendingBlobs[key];
+    if (!pending) return;
+    const titleEl = document.getElementById(`room-voice-title-${key}`);
+    const title = (titleEl ? titleEl.value.trim() : "") || "游泉的語音";
+
+    await checkGasDriveSupport(true);
+    if (!_gasAudioSupported) {
+        alert("⚠️ 雲端後台尚未支援語音上傳。\n請先將更新後的 gas_script.gs 複製覆蓋至 Google Apps Script 並重新部署，之後再按一次上傳！（現在已經可以先試聽復古效果）");
+        return;
+    }
+
+    const box = document.getElementById(`room-voice-pending-${key}`);
+    if (box) box.innerHTML = `<span style="color:var(--gold); font-weight:bold;">⏳ 正在上傳語音至 Google 雲端硬碟…</span>`;
+
+    try {
+        const base64Data = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => {
+                const str = String(reader.result || "");
+                resolve(str.split(",")[1] || "");
+            };
+            reader.onerror = () => reject(new Error("讀取音檔失敗"));
+            reader.readAsDataURL(pending.blob);
+        });
+        const ext = pending.mimeType.includes("mp4") ? "m4a"
+            : (pending.mimeType.includes("mpeg") ? "mp3"
+            : (pending.mimeType.includes("ogg") ? "ogg" : "webm"));
+        const safeRoom = String(key || "room").replace(/[^a-zA-Z0-9_-]/g, "") || "room";
+        const filename = `${safeRoom}_voice_${Date.now()}.${ext}`;
+
+        const res = await fetch(CLOUD_SYNC_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+                _action: "upload_audio",
+                audioBase64: base64Data,
+                mimeType: pending.mimeType,
+                filename
+            })
+        });
+        const result = await res.json();
+        if (!result || result.status !== "success" || !result.fileId) {
+            throw new Error(result?.message || "上傳回傳異常");
+        }
+
+        const allData = getMemoriesData();
+        if (!Array.isArray(allData[key])) allData[key] = [];
+        syncVisibleRoomInputsIntoData(allData, key);
+        const cfg = ensureRoomConfig(allData[key]);
+        cfg.voiceTracks.push({
+            id: "voice_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+            title,
+            fileId: result.fileId,
+            mimeType: pending.mimeType,
+            durationSec: pending.durationSec || 0,
+            createdAt: Date.now()
+        });
+        saveMemoriesData(allData, true, false, true);
+
+        delete _roomVoicePendingBlobs[key];
+        if (titleEl) titleEl.value = "";
+        const searchInput = document.getElementById("admin-search-input");
+        renderAdminSavedList(searchInput ? searchInput.value.trim() : "", key);
+        showToast(`🎵 已成功上傳語音「${title}」到「${key}」的唱片機！`);
+    } catch (err) {
+        console.error("語音上傳失敗:", err);
+        renderPendingVoiceBar(key);
+        alert(`❌ 語音上傳失敗：${err.message || "請稍後再試"}`);
+    }
+};
+
+window.deleteRoomVoiceTrack = function(key, trackId) {
+    if (!confirm("確定從這間房的唱片機移除這段語音嗎？")) return;
+    const allData = getMemoriesData();
+    if (!Array.isArray(allData[key])) return;
+    syncVisibleRoomInputsIntoData(allData, key);
+    const cfg = ensureRoomConfig(allData[key]);
+    cfg.voiceTracks = cfg.voiceTracks.filter(t => t && t.id !== trackId);
+    saveMemoriesData(allData, true, false, true);
+    const searchInput = document.getElementById("admin-search-input");
+    renderAdminSavedList(searchInput ? searchInput.value.trim() : "", key);
+    showToast("🗑️ 已移除該段語音唱片");
 };
