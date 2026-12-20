@@ -1333,11 +1333,11 @@ const BELL_WHISPERS = {
 };
 
 const ROOM_HOTSPOTS = [
-    { id: "photowall", label: "照片牆", icon: "🖼️", left: 41.5, top: 31 },
-    { id: "vinyl", label: "唱片機", icon: "🎵", left: 17, top: 50 },
-    { id: "bouquet", label: "花束", icon: "💐", left: 90, top: 51 },
-    { id: "letter", label: "信封", icon: "✉️", left: 34.5, top: 82.5 },
-    { id: "bell", label: "思念鈴鐺", icon: "🔔", left: 73.5, top: 79.5 }
+    { id: "photowall", label: "照片牆", icon: "🖼️", left: 50, top: 23 },
+    { id: "vinyl", label: "唱片機", icon: "🎵", left: 26, top: 48 },
+    { id: "bouquet", label: "游泉的花束", icon: "💐", left: 74, top: 48 },
+    { id: "letter", label: "來自游泉的信", icon: "✉️", left: 28, top: 73 },
+    { id: "bell", label: "思念鈴鐺", icon: "🔔", left: 72, top: 73 }
 ];
 
 function getBouquetById(id) {
@@ -4878,7 +4878,8 @@ function ensureSecretRoomUI() {
             </div>
             <div id="secret-room-stage-wrap" class="secret-room-stage-wrap">
                 <div id="secret-room-stage" class="secret-room-stage">
-                    <img src="assets/secret_room_bg.jpg" alt="秘密房間" class="secret-room-bg-img" draggable="false" />
+                    <img src="assets/secret_room_bg.jpg?v=20261220_170000" alt="秘密房間" class="secret-room-bg-img" draggable="false" />
+                    <div class="secret-room-veil"></div>
                     ${ROOM_HOTSPOTS.map(h => `
                         <button type="button"
                                 class="room-hotspot room-hotspot-${h.id}"
@@ -4886,10 +4887,10 @@ function ensureSecretRoomUI() {
                                 style="left: ${h.left}%; top: ${h.top}%;"
                                 onclick="handleSecretRoomHotspot('${h.id}')"
                                 aria-label="${h.label}">
-                            <span class="room-hotspot-dot"></span>
-                            <span class="room-hotspot-label">${h.icon} ${h.label}</span>
+                            <span class="room-hotspot-icon">${h.icon}</span>
+                            <span class="room-hotspot-label">${h.label}</span>
+                            <span id="room-hotspot-sub-${h.id}" class="room-hotspot-sub"></span>
                             ${h.id === "letter" ? `<span id="room-hotspot-letter-badge" class="room-hotspot-badge hidden"></span>` : ""}
-                            ${h.id === "vinyl" ? `<span id="room-hotspot-vinyl-badge" class="room-hotspot-badge room-hotspot-badge-gold hidden">♪</span>` : ""}
                         </button>
                     `).join("")}
                     <div id="room-bell-toast" class="room-bell-toast hidden"></div>
@@ -5030,8 +5031,23 @@ function updateSecretRoomHotspotBadges(roomKey) {
         : Object.keys(allData).find(k => k.toLowerCase() === String(roomKey || "").toLowerCase());
     if (!resolvedKey) return;
 
+    const cards = allData[resolvedKey] || [];
+    const photoCount = cards.filter(item => !isDefaultSampleCard(item) && item.type !== "letter" && item.type !== "room_config" && item.img).length;
     const letters = getRoomLetters(allData, resolvedKey, false);
     const unreadCount = letters.filter(l => !l.opened).length;
+    const cfg = getRoomConfig(cards);
+    const bouquet = getBouquetById(cfg.bouquetType);
+
+    const setSub = (id, text) => {
+        const el = document.getElementById(`room-hotspot-sub-${id}`);
+        if (el) el.textContent = text;
+    };
+    setSub("photowall", photoCount > 0 ? `${photoCount} 張回憶` : "尚未掛上照片");
+    setSub("vinyl", cfg.voiceTracks.length > 0 ? `${cfg.voiceTracks.length} 段語音` : "靜靜停著");
+    setSub("bouquet", bouquet.name);
+    setSub("letter", unreadCount > 0 ? `${unreadCount} 封未讀` : (letters.length > 0 ? `共 ${letters.length} 封` : "暫無來信"));
+    setSub("bell", "輕搖一下");
+
     const badgeEl = document.getElementById("room-hotspot-letter-badge");
     if (badgeEl) {
         if (unreadCount > 0) {
@@ -5040,13 +5056,6 @@ function updateSecretRoomHotspotBadges(roomKey) {
         } else {
             badgeEl.classList.add("hidden");
         }
-    }
-
-    const cfg = getRoomConfig(allData[resolvedKey]);
-    const vinylBadge = document.getElementById("room-hotspot-vinyl-badge");
-    if (vinylBadge) {
-        if (cfg.voiceTracks.length > 0) vinylBadge.classList.remove("hidden");
-        else vinylBadge.classList.add("hidden");
     }
 }
 
