@@ -1287,6 +1287,7 @@ function getRoomConfig(roomCards) {
     const skippedHolidayKeys = Array.isArray(cfg.skippedHolidayKeys)
         ? Array.from(new Set(cfg.skippedHolidayKeys.filter(Boolean).map(String)))
         : [];
+    const bellEnabled = cfg.bellEnabled !== false;
     const bellResetAt = Number(cfg.bellResetAt || 0);
     const lastBellAt = Number(cfg.lastBellAt || 0);
     const bellCount = (bellResetAt > 0 && lastBellAt < bellResetAt) ? 0 : Math.max(0, Number(cfg.bellCount || 0));
@@ -1294,7 +1295,7 @@ function getRoomConfig(roomCards) {
     const bellWhispers = bellWhispersEdited
         ? (typeof cfg.bellWhispers === "string" ? cfg.bellWhispers : "")
         : (youquanGender === "M" ? DEFAULT_BELL_WHISPERS_MALE : DEFAULT_BELL_WHISPERS_FEMALE);
-    const bouquetType = BOUQUET_CATALOG.some(b => b.id === cfg.bouquetType) ? cfg.bouquetType : "white_rose";
+    const bouquetType = BOUQUET_CATALOG.some(b => b.id === cfg.bouquetType) ? cfg.bouquetType : "";
     const bouquetNote = typeof cfg.bouquetNote === "string" ? cfg.bouquetNote : "";
     const bouquetWhispers = typeof cfg.bouquetWhispers === "string" ? cfg.bouquetWhispers : "";
     const voiceTracks = Array.isArray(cfg.voiceTracks)
@@ -1308,6 +1309,7 @@ function getRoomConfig(roomCards) {
         playerEmail,
         createdAt,
         skippedHolidayKeys,
+        bellEnabled,
         bellCount,
         lastBellAt,
         bellResetAt,
@@ -1332,12 +1334,13 @@ function ensureRoomConfig(roomCards) {
             playerEmail: "",
             createdAt: 0,
             skippedHolidayKeys: [],
+            bellEnabled: true,
             bellCount: 0,
             lastBellAt: 0,
             bellResetAt: 0,
             bellWhispers: "",
             bellWhispersEdited: false,
-            bouquetType: "white_rose",
+            bouquetType: "",
             bouquetNote: "",
             bouquetWhispers: "",
             voiceTracks: []
@@ -1346,7 +1349,8 @@ function ensureRoomConfig(roomCards) {
     }
     if (!Array.isArray(cfg.skippedHolidayKeys)) cfg.skippedHolidayKeys = [];
     if (!Array.isArray(cfg.voiceTracks)) cfg.voiceTracks = [];
-    if (!BOUQUET_CATALOG.some(b => b.id === cfg.bouquetType)) cfg.bouquetType = "white_rose";
+    if (cfg.bouquetType !== "" && !BOUQUET_CATALOG.some(b => b.id === cfg.bouquetType)) cfg.bouquetType = "";
+    if (typeof cfg.bellEnabled !== "boolean") cfg.bellEnabled = cfg.bellEnabled !== false;
     if (typeof cfg.bellCount !== "number") cfg.bellCount = Number(cfg.bellCount || 0);
     if (typeof cfg.lastBellAt !== "number") cfg.lastBellAt = Number(cfg.lastBellAt || 0);
     if (typeof cfg.bellResetAt !== "number") cfg.bellResetAt = Number(cfg.bellResetAt || 0);
@@ -1354,6 +1358,35 @@ function ensureRoomConfig(roomCards) {
     if (typeof cfg.bellWhispersEdited !== "boolean") cfg.bellWhispersEdited = false;
     if (typeof cfg.bouquetWhispers !== "string") cfg.bouquetWhispers = "";
     return cfg;
+}
+
+function getVisibleRoomHotspotIds(allData, roomKey, includeScheduled = false) {
+    const cards = (allData && Array.isArray(allData[roomKey])) ? allData[roomKey] : [];
+    const cfg = getRoomConfig(cards);
+    const photoCount = cards.filter(item => !isDefaultSampleCard(item) && item.type !== "letter" && item.type !== "room_config" && item.img).length;
+    const letters = getRoomLetters(allData, roomKey, includeScheduled);
+    const bellLines = parseCustomWhisperLines(cfg.bellWhispers, cfg.playerName);
+    const visible = [];
+    if (photoCount > 0) visible.push("photowall");
+    if (cfg.voiceTracks.length > 0) visible.push("vinyl");
+    if (cfg.bouquetType) visible.push("bouquet");
+    if (letters.length > 0) visible.push("letter");
+    if (cfg.bellEnabled && bellLines.length > 0) visible.push("bell");
+    return visible;
+}
+
+function getBalancedHotspotCoords(count) {
+    if (count === 1) return [{ left: 50, top: 48 }];
+    if (count === 2) return [{ left: 50, top: 36 }, { left: 50, top: 62 }];
+    if (count === 3) return [{ left: 50, top: 30 }, { left: 28, top: 62 }, { left: 72, top: 62 }];
+    if (count === 4) return [{ left: 28, top: 36 }, { left: 72, top: 36 }, { left: 28, top: 64 }, { left: 72, top: 64 }];
+    return [
+        { left: 50, top: 23 },
+        { left: 26, top: 48 },
+        { left: 74, top: 48 },
+        { left: 28, top: 73 },
+        { left: 72, top: 73 }
+    ];
 }
 
 function cloneJson(val) {
@@ -1618,6 +1651,9 @@ function mergeMemoriesDeep(base, incoming) {
                     bellResetAt: mergedBellResetAt,
                     bellCount: mergedBellCount,
                     lastBellAt: mergedLastBellAt,
+                    bellEnabled: (incomingConfig && incomingConfig.bellEnabled !== undefined)
+                        ? incomingConfig.bellEnabled !== false
+                        : (localConfig?.bellEnabled !== false),
                     bellWhispers: (incomingConfig && incomingConfig.bellWhispers !== undefined)
                         ? incomingConfig.bellWhispers
                         : (localConfig?.bellWhispers || ""),
@@ -1626,7 +1662,7 @@ function mergeMemoriesDeep(base, incoming) {
                         : Boolean(localConfig?.bellWhispersEdited),
                     bouquetType: (incomingConfig && incomingConfig.bouquetType !== undefined)
                         ? incomingConfig.bouquetType
-                        : (localConfig?.bouquetType || "white_rose"),
+                        : (localConfig?.bouquetType ?? ""),
                     bouquetNote: (incomingConfig && incomingConfig.bouquetNote !== undefined)
                         ? incomingConfig.bouquetNote
                         : (localConfig?.bouquetNote || ""),
@@ -2672,19 +2708,26 @@ function renderAdminSavedList(filterQuery = "", clearedRoomKey = null) {
 
                             <div class="room-bell-stat-row">
                                 <span>🔔 思念鈴鐺：共搖了 <strong>${roomCfg.bellCount}</strong> 次${roomCfg.lastBellAt ? `（最近：${escapeHtml(formatTaipeiDateTimeParts(roomCfg.lastBellAt).label)}）` : ""}</span>
-                                <button type="button" class="btn-sm" style="font-size:11px; padding:2px 8px;" onclick="resetRoomBellCount('${safeKeyJs}')">歸零</button>
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <label style="display:inline-flex; align-items:center; gap:4px; font-size:11px; cursor:pointer;">
+                                        <input id="room-bell-enabled-${escapeHtml(k)}" type="checkbox" ${roomCfg.bellEnabled ? "checked" : ""} onchange="updateRoomBellEnabled('${safeKeyJs}')" />
+                                        <span>顯示思念鈴鐺</span>
+                                    </label>
+                                    <button type="button" class="btn-sm" style="font-size:11px; padding:2px 8px;" onclick="resetRoomBellCount('${safeKeyJs}')">歸零</button>
+                                </div>
                             </div>
                             <label class="room-pf-field">
-                                <span>🔔 搖鈴後跳出的話（選填，一行一句輪流顯示；留空則只響鈴不跳字，支援 <code>{name}</code>）</span>
+                                <span>🔔 搖鈴後跳出的話（選填，一行一句輪流顯示；留空則不顯示鈴鐺，支援 <code>{name}</code>）</span>
                                 <textarea id="room-bell-whispers-${escapeHtml(k)}" class="modal-textarea" rows="3" style="margin:0; font-size:12px;" placeholder="例如：聽見了。&#10;怎麼忽然搖鈴鐺了？" onchange="updateRoomInteractiveTexts('${safeKeyJs}')">${escapeHtml(roomCfg.bellWhispers)}</textarea>
                             </label>
 
                             <div class="room-bouquet-admin-row">
-                                <img id="room-bouquet-thumb-${escapeHtml(k)}" src="${escapeAttr(getBouquetById(roomCfg.bouquetType).img)}" alt="花束預覽" class="room-bouquet-admin-thumb" />
+                                <img id="room-bouquet-thumb-${escapeHtml(k)}" src="${escapeAttr(roomCfg.bouquetType ? getBouquetById(roomCfg.bouquetType).img : BOUQUET_CATALOG[0].img)}" alt="花束預覽" class="room-bouquet-admin-thumb" style="${roomCfg.bouquetType ? "" : "display:none;"}" />
                                 <div class="room-bouquet-admin-fields">
                                     <label class="room-pf-field">
-                                        <span>💐 花束品種</span>
+                                        <span>💐 花束品種（沒選就不在房間顯示花束）</span>
                                         <select id="room-bouquet-type-${escapeHtml(k)}" onchange="updateRoomBouquetSetting('${safeKeyJs}')">
+                                            <option value="" ${!roomCfg.bouquetType ? "selected" : ""}>（不放花束）</option>
                                             ${BOUQUET_CATALOG.map(b => `<option value="${escapeAttr(b.id)}" ${roomCfg.bouquetType === b.id ? "selected" : ""}>${escapeHtml(b.name)}（${escapeHtml(b.meaning)}）</option>`).join("")}
                                         </select>
                                     </label>
@@ -2983,16 +3026,18 @@ function syncVisibleRoomInputsIntoData(allData, key) {
     const genderEl = document.getElementById(`room-gender-${key}`);
     const emailEl = document.getElementById(`room-email-${key}`);
     const autoEl = document.getElementById(`room-auto-${key}`);
+    const bellEnabledEl = document.getElementById(`room-bell-enabled-${key}`);
     const bellWhispersEl = document.getElementById(`room-bell-whispers-${key}`);
     const bouquetTypeEl = document.getElementById(`room-bouquet-type-${key}`);
     const bouquetNoteEl = document.getElementById(`room-bouquet-note-${key}`);
     const bouquetWhispersEl = document.getElementById(`room-bouquet-whispers-${key}`);
-    if (nameEl || genderEl || emailEl || autoEl || bellWhispersEl || bouquetTypeEl || bouquetNoteEl || bouquetWhispersEl) {
+    if (nameEl || genderEl || emailEl || autoEl || bellEnabledEl || bellWhispersEl || bouquetTypeEl || bouquetNoteEl || bouquetWhispersEl) {
         const cfg = ensureRoomConfig(allData[key]);
         if (nameEl) cfg.playerName = nameEl.value.trim() || "畔";
         if (genderEl) cfg.youquanGender = genderEl.value === "M" ? "M" : "F";
         if (emailEl) cfg.playerEmail = emailEl.value.trim();
         if (autoEl) cfg.autoHolidayMail = Boolean(autoEl.checked);
+        if (bellEnabledEl) cfg.bellEnabled = Boolean(bellEnabledEl.checked);
         if (bellWhispersEl) {
             const expectedDefault = cfg.youquanGender === "M" ? DEFAULT_BELL_WHISPERS_MALE : DEFAULT_BELL_WHISPERS_FEMALE;
             if (bellWhispersEl.value !== bellWhispersEl.defaultValue || bellWhispersEl.value !== expectedDefault) {
@@ -3004,13 +3049,24 @@ function syncVisibleRoomInputsIntoData(allData, key) {
                 cfg.bellWhispers = bellWhispersEl.value;
             }
         }
-        if (bouquetTypeEl && BOUQUET_CATALOG.some(b => b.id === bouquetTypeEl.value)) {
-            cfg.bouquetType = bouquetTypeEl.value;
+        if (bouquetTypeEl) {
+            cfg.bouquetType = (bouquetTypeEl.value === "" || BOUQUET_CATALOG.some(b => b.id === bouquetTypeEl.value))
+                ? bouquetTypeEl.value
+                : "";
         }
         if (bouquetNoteEl) cfg.bouquetNote = bouquetNoteEl.value;
         if (bouquetWhispersEl) cfg.bouquetWhispers = bouquetWhispersEl.value;
     }
 }
+
+window.updateRoomBellEnabled = function(key) {
+    const allData = getMemoriesData();
+    if (!Array.isArray(allData[key])) return;
+    syncVisibleRoomInputsIntoData(allData, key);
+    saveMemoriesData(allData, true, false);
+    const cfg = getRoomConfig(allData[key]);
+    showToast(cfg.bellEnabled ? `🔔 已在「${key}」顯示思念鈴鐺` : `🔔 已在「${key}」隱藏思念鈴鐺`);
+};
 
 window.updateRoomInteractiveTexts = function(key) {
     const allData = getMemoriesData();
@@ -5034,19 +5090,19 @@ function updateSecretRoomHotspotBadges(roomKey) {
 
     const cards = allData[resolvedKey] || [];
     const photoCount = cards.filter(item => !isDefaultSampleCard(item) && item.type !== "letter" && item.type !== "room_config" && item.img).length;
-    const letters = getRoomLetters(allData, resolvedKey, false);
+    const letters = getRoomLetters(allData, resolvedKey, isYouquanAdminMode);
     const unreadCount = letters.filter(l => !l.opened).length;
     const cfg = getRoomConfig(cards);
-    const bouquet = getBouquetById(cfg.bouquetType);
+    const bouquet = cfg.bouquetType ? getBouquetById(cfg.bouquetType) : null;
 
     const setSub = (id, text) => {
         const el = document.getElementById(`room-hotspot-sub-${id}`);
         if (el) el.textContent = text;
     };
-    setSub("photowall", photoCount > 0 ? `${photoCount} 張回憶` : "尚未掛上照片");
-    setSub("vinyl", cfg.voiceTracks.length > 0 ? `${cfg.voiceTracks.length} 段語音` : "靜靜停著");
-    setSub("bouquet", bouquet.name);
-    setSub("letter", unreadCount > 0 ? `${unreadCount} 封未讀` : (letters.length > 0 ? `共 ${letters.length} 封` : "暫無來信"));
+    setSub("photowall", `${photoCount} 張回憶`);
+    setSub("vinyl", `${cfg.voiceTracks.length} 段語音`);
+    setSub("bouquet", bouquet ? bouquet.name : "");
+    setSub("letter", unreadCount > 0 ? `${unreadCount} 封未讀` : `共 ${letters.length} 封`);
     setSub("bell", "輕搖一下");
 
     const badgeEl = document.getElementById("room-hotspot-letter-badge");
@@ -5057,6 +5113,40 @@ function updateSecretRoomHotspotBadges(roomKey) {
         } else {
             badgeEl.classList.add("hidden");
         }
+    }
+
+    const visibleIds = getVisibleRoomHotspotIds(allData, resolvedKey, isYouquanAdminMode);
+    const coords = getBalancedHotspotCoords(visibleIds.length);
+    let visibleIdx = 0;
+
+    ROOM_HOTSPOTS.forEach(h => {
+        const btn = document.getElementById(`room-hotspot-${h.id}`);
+        if (!btn) return;
+        if (visibleIds.includes(h.id)) {
+            const pos = coords[visibleIdx] || { left: h.left, top: h.top };
+            btn.style.left = `${pos.left}%`;
+            btn.style.top = `${pos.top}%`;
+            btn.classList.remove("hidden");
+            visibleIdx += 1;
+        } else {
+            btn.classList.add("hidden");
+        }
+    });
+
+    const stageEl = document.getElementById("secret-room-stage");
+    let emptyHint = document.getElementById("room-empty-stage-hint");
+    if (visibleIds.length === 0) {
+        if (stageEl && !emptyHint) {
+            emptyHint = document.createElement("div");
+            emptyHint.id = "room-empty-stage-hint";
+            emptyHint.className = "room-bell-toast";
+            emptyHint.style.cssText = "bottom:auto; top:50%; transform:translate(-50%,-50%);";
+            emptyHint.textContent = "房間目前還空空的，等游泉放進第一份回憶。";
+            stageEl.appendChild(emptyHint);
+        }
+        if (emptyHint) emptyHint.classList.remove("hidden");
+    } else if (emptyHint) {
+        emptyHint.classList.add("hidden");
     }
 }
 
@@ -5368,9 +5458,16 @@ window.updateRoomBouquetSetting = function(key) {
     syncVisibleRoomInputsIntoData(allData, key);
     const cfg = getRoomConfig(allData[key]);
     const thumb = document.getElementById(`room-bouquet-thumb-${key}`);
-    if (thumb) thumb.src = getBouquetById(cfg.bouquetType).img;
+    if (thumb) {
+        if (cfg.bouquetType) {
+            thumb.src = getBouquetById(cfg.bouquetType).img;
+            thumb.style.display = "";
+        } else {
+            thumb.style.display = "none";
+        }
+    }
     saveMemoriesData(allData, true, false);
-    showToast(`💐 已更新「${key}」的花束設定並同步雲端`);
+    showToast(cfg.bouquetType ? `💐 已更新「${key}」的花束設定並同步雲端` : `💐 已隱藏「${key}」房間內的花束`);
 };
 
 const _roomVoiceRecorders = {};
