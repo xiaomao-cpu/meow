@@ -1200,137 +1200,53 @@ const BOUQUET_CATALOG = [
         name: "白玫瑰",
         img: "assets/flowers/white_rose.jpg",
         petalColors: ["#fffdf8", "#f4ece0", "#e9dfd0"],
-        meaning: "安靜而純粹的偏愛",
-        defaultNoteMale: "親愛的{name}：\n\n這束白玫瑰放在窗邊很久了。我不擅長說什麼轟轟烈烈的誓言，只是每回望見這樣乾淨的花色，第一個想起的，總是我的妻子。",
-        defaultNoteFemale: "親愛的{name}：\n\n替你留了這束白玫瑰。才不是怕它放在房間裡太孤單呢，只是覺得這樣純淨的顏色，剛好襯得上我的愛人溫柔的眉眼。",
-        tapWhispersMale: [
-            "花瓣落得很輕，像你上次不小心碰過我指尖的時候。",
-            "我的妻子今日有沒有好好照顧自己？",
-            "這束花只留在這裡，只等一個人回來看。"
-        ],
-        tapWhispersFemale: [
-            "寶寶若是喜歡，下次見面再替你別一朵在衣領邊。",
-            "花瓣很軟，但沒有被你哄軟的游泉軟。",
-            "偶爾也該低頭看看花，順便想一想我。"
-        ]
+        meaning: "安靜而純粹的偏愛"
     },
     {
         id: "red_rose",
         name: "深紅玫瑰",
         img: "assets/flowers/red_rose.jpg",
         petalColors: ["#9e1f32", "#7b1726", "#c43e52"],
-        meaning: "克制不住的偏心與溫柔",
-        defaultNoteMale: "親愛的{name}：\n\n挑花的時候其實猶豫過一會兒，怕太熱烈會顯得不夠從容。可轉念一想，在我的妻子面前，我本就沒有必要假裝克制。",
-        defaultNoteFemale: "親愛的{name}：\n\n紅玫瑰有些張揚，像是替我把沒說出口的那些思念都染上了顏色。親愛的若是看懂了，就別再讓我等太久。",
-        tapWhispersMale: [
-            "玫瑰再深，也及不上我心裡念著妻子的分毫。",
-            "刺都已經替你修過了，安心伸手吧。",
-            "今晚的燭光，剛好配這束花的顏色。"
-        ],
-        tapWhispersFemale: [
-            "才不是特別為你挑的……好吧，就是特意為寶寶挑的。",
-            "花香有點醉人，像你靠得很近的時候。",
-            "這一份熱烈，只留給我的愛人。"
-        ]
+        meaning: "克制不住的偏心與溫柔"
     },
     {
         id: "peony",
         name: "粉白芍藥",
         img: "assets/flowers/peony.jpg",
         petalColors: ["#f7d6d8", "#fff5f4", "#e8b4bc"],
-        meaning: "害羞卻藏不住的心動",
-        defaultNoteMale: "親愛的{name}：\n\n芍藥開得層層疊疊，柔和得像傍晚落下的淺粉雲霞。放在窗台邊，倒是讓這間安靜的屋子多了幾分像妻子一樣的暖意。",
-        defaultNoteFemale: "親愛的{name}：\n\n這束粉白芍藥很嬌氣，像極了總等著寶寶來哄的游泉。你若是久久不來，我可是會悄悄低下頭去的。",
-        tapWhispersMale: [
-            "有些話藏在花瓣裡，等妻子哪天細心發現。",
-            "看見這麼柔的顏色，心情好像也跟著放慢了。",
-            "願你今日遇到的風，都像這束花一樣溫柔。"
-        ],
-        tapWhispersFemale: [
-            "親愛的有沒有覺得，它開得有點像我臉紅的時候？",
-            "被這樣好好養著的花，是不會枯萎的。",
-            "只准誇它漂亮，順便再誇我一句。"
-        ]
+        meaning: "害羞卻藏不住的心動"
     },
     {
         id: "lisianthus",
         name: "淡紫白洋桔梗",
         img: "assets/flowers/lisianthus.jpg",
         petalColors: ["#d9cbe8", "#f7f4fb", "#bda9d4"],
-        meaning: "優雅不變的長久守候",
-        defaultNoteMale: "親愛的{name}：\n\n洋桔梗的花期很長，不喧鬧，卻總是安安靜靜地陪在視線裡。像我對你的惦記，不常掛在嘴邊，卻從未停歇。",
-        defaultNoteFemale: "親愛的{name}：\n\n挑了這束淡紫色的洋桔梗，像黃昏剛入夜時的天色。親愛的無論多忙，回來時總能看見它替游泉安靜地等你。",
-        tapWhispersMale: [
-            "這世間熱鬧的事太多，唯有想你這件事一直很安靜。",
-            "花香清清淡淡的，很適合寫信給妻子的夜晚。",
-            "慢慢來也沒關係，游泉一向有耐心等你。"
-        ],
-        tapWhispersFemale: [
-            "寶寶今日疲憊嗎？先坐下來聞一會兒花香吧。",
-            "淡紫色很好看，像上次我們談起的那片晚霞。",
-            "等見面時，換你替我挑一束吧。"
-        ]
+        meaning: "優雅不變的長久守候"
     },
     {
         id: "gypsophila",
         name: "星光滿天星",
         img: "assets/flowers/gypsophila.jpg",
         petalColors: ["#fffdf9", "#f5efd9", "#e9e3d5"],
-        meaning: "甘願退在身後的滿眼星光",
-        defaultNoteMale: "親愛的{name}：\n\n一簇簇細碎的白花，像是把夜空裡散落的星光都替你收進了花瓶。我的妻子值得一切細微而明亮的美好。",
-        defaultNoteFemale: "親愛的{name}：\n\n大家都說滿天星是配角，可我覺得，能這樣安靜地圍繞在寶寶的世界裡，已經是很浪漫的事了。",
-        tapWhispersMale: [
-            "每一朵細小的白花，都算作我偷偷想過你的一次。",
-            "今晚若是沒見到星星，看一看它也算數。",
-            "希望妻子的夢裡，總是亮晶晶的。"
-        ],
-        tapWhispersFemale: [
-            "像不像我撒了一把會發光的小魔法在你身邊？",
-            "親愛的記得抬頭看看星光，別總低著頭忙。",
-            "這麼安靜的星光，只送給我的愛人。"
-        ]
+        meaning: "甘願退在身後的滿眼星光"
     },
     {
         id: "dried_bouquet",
         name: "復古乾燥玫瑰",
         img: "assets/flowers/dried_bouquet.jpg",
         petalColors: ["#c89b9d", "#a9b5aa", "#dec3be"],
-        meaning: "歲月流轉也不會褪色的記憶",
-        defaultNoteMale: "親愛的{name}：\n\n乾燥花不怕季節更迭，色澤沉澱下來，反而多了一份舊信紙般的溫柔。就像我們之間的故事，越放越覺得珍貴。",
-        defaultNoteFemale: "親愛的{name}：\n\n留下這束永遠不會凋謝的乾燥花給我的愛人。這樣就算過了很久很久，你還是能摸到游泉當初的心意。",
-        tapWhispersMale: [
-            "有些記憶像尤加利的香氣，淡了卻一直散不去。",
-            "歲月會走遠，但這束花替我把溫柔留了下來。",
-            "願往後回頭看時，妻子依然在我身旁。"
-        ],
-        tapWhispersFemale: [
-            "舊時光很美，但我更喜歡有寶寶在的往後。",
-            "這束花不用澆水，只要偶爾回來陪我說說話就好。",
-            "即使隔了很久，味道還是和從前一樣。"
-        ]
+        meaning: "歲月流轉也不會褪色的記憶"
     }
 ];
 
-const BELL_WHISPERS = {
-    M: [
-        "聽見了。我的妻子怎麼忽然搖了鈴鐺，是想見游泉了嗎？",
-        "嗯，我在呢。這一下輕輕的，倒像是敲在了我心尖上。",
-        "還以為你忙得把我忘了呢……算了，這一聲就當你在哄我吧。",
-        "鈴聲很輕，但我記下來了。下次見面，要連同這一聲一起補給我。",
-        "若是偶爾覺得世界太喧囂，隨時都可以回來敲一敲它。",
-        "剛才正準備寫信給你，你就先搖了鈴鐺——這算不算心有靈犀？",
-        "不許搖完就走喔，至少在心裡多念一會兒我的名字。"
-    ],
-    F: [
-        "聽見鈴聲了。寶寶這麼忽然地找游泉，是終於想起我了嗎？",
-        "嗯，這隻小貓一直在等你呢。剛才那一聲，剛好搔在心口上。",
-        "哼，以為敲一下鈴鐺就能哄好我嗎……好吧，其實已經有點軟了。",
-        "我都偷偷記著數呢。親愛的下次回來時，記得好好摸摸我的頭。",
-        "這聲鈴響像夜裡的微風，輕輕一下，就讓房間沒那麼冷清了。",
-        "若是想我了，就多搖兩下也沒關係，反正游泉一向聽得見。",
-        "別只是路過看看，留一會兒再走好不好？"
-    ]
-};
+function parseCustomWhisperLines(rawText, playerName = "畔") {
+    const safeName = String(playerName || "畔").trim() || "畔";
+    return String(rawText || "")
+        .split(/\r?\n/)
+        .map(line => line.trim())
+        .filter(Boolean)
+        .map(line => line.replace(/\{name\}|\{\{name\}\}/g, safeName));
+}
 
 const ROOM_HOTSPOTS = [
     { id: "photowall", label: "照片牆", icon: "🖼️", left: 50, top: 23 },
@@ -1358,8 +1274,10 @@ function getRoomConfig(roomCards) {
     const bellResetAt = Number(cfg.bellResetAt || 0);
     const lastBellAt = Number(cfg.lastBellAt || 0);
     const bellCount = (bellResetAt > 0 && lastBellAt < bellResetAt) ? 0 : Math.max(0, Number(cfg.bellCount || 0));
+    const bellWhispers = typeof cfg.bellWhispers === "string" ? cfg.bellWhispers : "";
     const bouquetType = BOUQUET_CATALOG.some(b => b.id === cfg.bouquetType) ? cfg.bouquetType : "white_rose";
     const bouquetNote = typeof cfg.bouquetNote === "string" ? cfg.bouquetNote : "";
+    const bouquetWhispers = typeof cfg.bouquetWhispers === "string" ? cfg.bouquetWhispers : "";
     const voiceTracks = Array.isArray(cfg.voiceTracks)
         ? cfg.voiceTracks.filter(t => t && t.fileId).map(t => ({ ...t }))
         : [];
@@ -1374,8 +1292,10 @@ function getRoomConfig(roomCards) {
         bellCount,
         lastBellAt,
         bellResetAt,
+        bellWhispers,
         bouquetType,
         bouquetNote,
+        bouquetWhispers,
         voiceTracks
     };
 }
@@ -1395,8 +1315,10 @@ function ensureRoomConfig(roomCards) {
             bellCount: 0,
             lastBellAt: 0,
             bellResetAt: 0,
+            bellWhispers: "",
             bouquetType: "white_rose",
             bouquetNote: "",
+            bouquetWhispers: "",
             voiceTracks: []
         };
         roomCards.push(cfg);
@@ -1407,6 +1329,8 @@ function ensureRoomConfig(roomCards) {
     if (typeof cfg.bellCount !== "number") cfg.bellCount = Number(cfg.bellCount || 0);
     if (typeof cfg.lastBellAt !== "number") cfg.lastBellAt = Number(cfg.lastBellAt || 0);
     if (typeof cfg.bellResetAt !== "number") cfg.bellResetAt = Number(cfg.bellResetAt || 0);
+    if (typeof cfg.bellWhispers !== "string") cfg.bellWhispers = "";
+    if (typeof cfg.bouquetWhispers !== "string") cfg.bouquetWhispers = "";
     return cfg;
 }
 
@@ -1672,12 +1596,18 @@ function mergeMemoriesDeep(base, incoming) {
                     bellResetAt: mergedBellResetAt,
                     bellCount: mergedBellCount,
                     lastBellAt: mergedLastBellAt,
+                    bellWhispers: (incomingConfig && incomingConfig.bellWhispers !== undefined)
+                        ? incomingConfig.bellWhispers
+                        : (localConfig?.bellWhispers || ""),
                     bouquetType: (incomingConfig && incomingConfig.bouquetType !== undefined)
                         ? incomingConfig.bouquetType
                         : (localConfig?.bouquetType || "white_rose"),
                     bouquetNote: (incomingConfig && incomingConfig.bouquetNote !== undefined)
                         ? incomingConfig.bouquetNote
                         : (localConfig?.bouquetNote || ""),
+                    bouquetWhispers: (incomingConfig && incomingConfig.bouquetWhispers !== undefined)
+                        ? incomingConfig.bouquetWhispers
+                        : (localConfig?.bouquetWhispers || ""),
                     voiceTracks: (incomingConfig && Array.isArray(incomingConfig.voiceTracks))
                         ? incomingConfig.voiceTracks
                         : (Array.isArray(localConfig?.voiceTracks) ? localConfig.voiceTracks : []),
@@ -2719,6 +2649,10 @@ function renderAdminSavedList(filterQuery = "", clearedRoomKey = null) {
                                 <span>🔔 思念鈴鐺：共搖了 <strong>${roomCfg.bellCount}</strong> 次${roomCfg.lastBellAt ? `（最近：${escapeHtml(formatTaipeiDateTimeParts(roomCfg.lastBellAt).label)}）` : ""}</span>
                                 <button type="button" class="btn-sm" style="font-size:11px; padding:2px 8px;" onclick="resetRoomBellCount('${safeKeyJs}')">歸零</button>
                             </div>
+                            <label class="room-pf-field">
+                                <span>🔔 搖鈴後跳出的話（選填，一行一句輪流顯示；留空則只響鈴不跳字，支援 <code>{name}</code>）</span>
+                                <textarea id="room-bell-whispers-${escapeHtml(k)}" class="modal-textarea" rows="3" style="margin:0; font-size:12px;" placeholder="例如：聽見了。&#10;怎麼忽然搖鈴鐺了？" onchange="updateRoomInteractiveTexts('${safeKeyJs}')">${escapeHtml(roomCfg.bellWhispers)}</textarea>
+                            </label>
 
                             <div class="room-bouquet-admin-row">
                                 <img id="room-bouquet-thumb-${escapeHtml(k)}" src="${escapeAttr(getBouquetById(roomCfg.bouquetType).img)}" alt="花束預覽" class="room-bouquet-admin-thumb" />
@@ -2730,8 +2664,12 @@ function renderAdminSavedList(filterQuery = "", clearedRoomKey = null) {
                                         </select>
                                     </label>
                                     <label class="room-pf-field" style="margin-top:4px;">
-                                        <span>花束小卡留言（選填，留空則用該品種預設純愛小語，支援 <code>{name}</code>）</span>
-                                        <textarea id="room-bouquet-note-${escapeHtml(k)}" class="modal-textarea" rows="2" style="margin:0; font-size:12px;" placeholder="例如：親愛的{name}，這束花替我陪你..." onchange="updateRoomBouquetSetting('${safeKeyJs}')">${escapeHtml(roomCfg.bouquetNote)}</textarea>
+                                        <span>花束小卡留言（選填，留空則不顯示文字，支援 <code>{name}</code>）</span>
+                                        <textarea id="room-bouquet-note-${escapeHtml(k)}" class="modal-textarea" rows="2" style="margin:0; font-size:12px;" placeholder="自行撰寫花束卡片內容（留空不顯示）" onchange="updateRoomBouquetSetting('${safeKeyJs}')">${escapeHtml(roomCfg.bouquetNote)}</textarea>
+                                    </label>
+                                    <label class="room-pf-field" style="margin-top:4px;">
+                                        <span>輕點花束跳出的話（選填，一行一句輪流顯示；留空則只飄花瓣不跳字，支援 <code>{name}</code>）</span>
+                                        <textarea id="room-bouquet-whispers-${escapeHtml(k)}" class="modal-textarea" rows="2" style="margin:0; font-size:12px;" placeholder="自行撰寫輕點花束後出現的句子（留空不顯示）" onchange="updateRoomInteractiveTexts('${safeKeyJs}')">${escapeHtml(roomCfg.bouquetWhispers)}</textarea>
                                     </label>
                                 </div>
                             </div>
@@ -3020,20 +2958,32 @@ function syncVisibleRoomInputsIntoData(allData, key) {
     const genderEl = document.getElementById(`room-gender-${key}`);
     const emailEl = document.getElementById(`room-email-${key}`);
     const autoEl = document.getElementById(`room-auto-${key}`);
+    const bellWhispersEl = document.getElementById(`room-bell-whispers-${key}`);
     const bouquetTypeEl = document.getElementById(`room-bouquet-type-${key}`);
     const bouquetNoteEl = document.getElementById(`room-bouquet-note-${key}`);
-    if (nameEl || genderEl || emailEl || autoEl || bouquetTypeEl || bouquetNoteEl) {
+    const bouquetWhispersEl = document.getElementById(`room-bouquet-whispers-${key}`);
+    if (nameEl || genderEl || emailEl || autoEl || bellWhispersEl || bouquetTypeEl || bouquetNoteEl || bouquetWhispersEl) {
         const cfg = ensureRoomConfig(allData[key]);
         if (nameEl) cfg.playerName = nameEl.value.trim() || "畔";
         if (genderEl) cfg.youquanGender = genderEl.value === "M" ? "M" : "F";
         if (emailEl) cfg.playerEmail = emailEl.value.trim();
         if (autoEl) cfg.autoHolidayMail = Boolean(autoEl.checked);
+        if (bellWhispersEl) cfg.bellWhispers = bellWhispersEl.value;
         if (bouquetTypeEl && BOUQUET_CATALOG.some(b => b.id === bouquetTypeEl.value)) {
             cfg.bouquetType = bouquetTypeEl.value;
         }
         if (bouquetNoteEl) cfg.bouquetNote = bouquetNoteEl.value;
+        if (bouquetWhispersEl) cfg.bouquetWhispers = bouquetWhispersEl.value;
     }
 }
+
+window.updateRoomInteractiveTexts = function(key) {
+    const allData = getMemoriesData();
+    if (!Array.isArray(allData[key])) return;
+    syncVisibleRoomInputsIntoData(allData, key);
+    saveMemoriesData(allData, true, false);
+    showToast(`✨ 已更新「${key}」的互動自訂文字並同步雲端`);
+};
 
 window.clearLetterSchedule = function(key, idx) {
     const allData = getMemoriesData();
@@ -5106,10 +5056,10 @@ function openRoomBouquetModal(roomKey) {
     const cfg = getRoomConfig(allData[roomKey] || []);
     const bouquet = getBouquetById(cfg.bouquetType);
     const name = cfg.playerName || "畔";
-    const defaultNote = cfg.youquanGender === "M" ? bouquet.defaultNoteMale : bouquet.defaultNoteFemale;
     const noteText = (cfg.bouquetNote || "").trim()
         ? cfg.bouquetNote.replace(/\{name\}|\{\{name\}\}/g, name)
-        : defaultNote.replace(/\{name\}|\{\{name\}\}/g, name);
+        : "";
+    const customWhispers = parseCustomWhisperLines(cfg.bouquetWhispers, name);
 
     const imgEl = document.getElementById("bouquet-modal-img");
     const nameEl = document.getElementById("bouquet-modal-name");
@@ -5119,8 +5069,19 @@ function openRoomBouquetModal(roomKey) {
     if (imgEl) imgEl.src = bouquet.img;
     if (nameEl) nameEl.textContent = bouquet.name;
     if (meaningEl) meaningEl.textContent = `「${bouquet.meaning}」`;
-    if (noteEl) noteEl.textContent = noteText;
-    if (whisperEl) whisperEl.textContent = "輕點花束，聽聽游泉留下的那句悄悄話";
+    if (noteEl) {
+        noteEl.textContent = noteText;
+        noteEl.classList.toggle("hidden", !noteText);
+    }
+    if (whisperEl) {
+        if (customWhispers.length > 0) {
+            whisperEl.textContent = "輕點花束看看";
+            whisperEl.classList.remove("hidden");
+        } else {
+            whisperEl.textContent = "";
+            whisperEl.classList.add("hidden");
+        }
+    }
 
     playPaperSFX();
     const modal = document.getElementById("room-bouquet-modal");
@@ -5152,20 +5113,25 @@ window.triggerBouquetPetalTap = function(silentWhisper = false) {
     }
     if (!silentWhisper) {
         playPaperSFX();
-        const whispers = cfg.youquanGender === "M" ? bouquet.tapWhispersMale : bouquet.tapWhispersFemale;
-        const line = whispers[_bouquetWhisperIdx % whispers.length];
-        _bouquetWhisperIdx += 1;
+        const whispers = parseCustomWhisperLines(cfg.bouquetWhispers, cfg.playerName || "畔");
         const whisperEl = document.getElementById("bouquet-whisper-line");
         if (whisperEl) {
-            whisperEl.textContent = line;
-            whisperEl.classList.remove("is-pop");
-            void whisperEl.offsetWidth;
-            whisperEl.classList.add("is-pop");
+            if (whispers.length > 0) {
+                const line = whispers[_bouquetWhisperIdx % whispers.length];
+                _bouquetWhisperIdx += 1;
+                whisperEl.textContent = line;
+                whisperEl.classList.remove("hidden", "is-pop");
+                void whisperEl.offsetWidth;
+                whisperEl.classList.add("is-pop");
+            } else {
+                whisperEl.textContent = "";
+                whisperEl.classList.add("hidden");
+            }
         }
     }
 };
 
-// ── 黃銅思念鈴鐺（只累計次數 synced to cloud，不發即時 Email）────
+// ── 黃銅思念鈴鐺（只累計次數 synced to cloud，不發即時 Email；文字完全自訂）────
 let _bellPushTimer = null;
 let _bellToastTimer = null;
 let _bellWhisperIdx = 0;
@@ -5187,9 +5153,7 @@ function ringRoomBell(roomKey) {
     if (!resolvedKey) return;
 
     const cfg = ensureRoomConfig(allData[resolvedKey]);
-    const list = cfg.youquanGender === "M" ? BELL_WHISPERS.M : BELL_WHISPERS.F;
-    const msg = list[_bellWhisperIdx % list.length];
-    _bellWhisperIdx += 1;
+    const list = parseCustomWhisperLines(cfg.bellWhispers, cfg.playerName || "畔");
 
     // 只有一般玩家（非後台預覽）點擊才累計次數，避免自己測試弄髒統計
     if (!isYouquanAdminMode) {
@@ -5204,15 +5168,23 @@ function ringRoomBell(roomKey) {
 
     const toastEl = document.getElementById("room-bell-toast");
     if (toastEl) {
-        toastEl.textContent = msg;
-        toastEl.classList.remove("hidden", "is-showing");
-        void toastEl.offsetWidth;
-        toastEl.classList.add("is-showing");
-        clearTimeout(_bellToastTimer);
-        _bellToastTimer = setTimeout(() => {
+        if (list.length > 0) {
+            const msg = list[_bellWhisperIdx % list.length];
+            _bellWhisperIdx += 1;
+            toastEl.textContent = msg;
+            toastEl.classList.remove("hidden", "is-showing");
+            void toastEl.offsetWidth;
+            toastEl.classList.add("is-showing");
+            clearTimeout(_bellToastTimer);
+            _bellToastTimer = setTimeout(() => {
+                toastEl.classList.remove("is-showing");
+                toastEl.classList.add("hidden");
+            }, 5200);
+        } else {
+            toastEl.textContent = "";
             toastEl.classList.remove("is-showing");
             toastEl.classList.add("hidden");
-        }, 5200);
+        }
     }
 }
 
