@@ -5061,12 +5061,11 @@ function ensureSecretRoomUI() {
             vModal.innerHTML = `
                 <div class="room-modal-card vinyl-modal-card" onclick="event.stopPropagation()">
                     <button type="button" class="lightbox-close-btn" onclick="closeSecretRoomModal('room-vinyl-modal')" aria-label="關閉">&times;</button>
-                    <h3 style="margin:0 0 6px 0; color:#f3e1c3;">🎵 復古留聲機</h3>
-                    <div class="vinyl-subtitle">舊式磁帶濾鏡・輕微沙沙底噪</div>
+                    <h3 style="margin:0 0 14px 0; color:#f3e1c3;">🎵 復古留聲機</h3>
                     <div class="vinyl-turntable">
                         <div id="vinyl-disc" class="vinyl-disc">
                             <div class="vinyl-disc-label">
-                                <span id="vinyl-label-title">游泉</span>
+                                <img src="assets/vinyl_center.jpg" alt="唱片封面" class="vinyl-disc-label-img">
                             </div>
                         </div>
                         <div id="vinyl-tonearm" class="vinyl-tonearm"></div>
@@ -5378,16 +5377,13 @@ function openRoomVinylModal(roomKey) {
     updateVinylVisualState(false, 0, _vinylTracks[0]?.durationSec || 0);
 
     const nowEl = document.getElementById("vinyl-now-playing");
-    const lblEl = document.getElementById("vinyl-label-title");
     const playBtn = document.getElementById("vinyl-play-btn");
     if (_vinylTracks.length === 0) {
         if (nowEl) nowEl.textContent = "唱片機上還沒有放置語音唱片";
-        if (lblEl) lblEl.textContent = "空白";
         if (playBtn) playBtn.disabled = true;
     } else {
         const first = _vinylTracks[0];
         if (nowEl) nowEl.textContent = `準備播放：${first.title || "游泉語音"}`;
-        if (lblEl) lblEl.textContent = (first.title || "游泉").slice(0, 4);
         if (playBtn) playBtn.disabled = false;
     }
 
@@ -5431,9 +5427,7 @@ window.toggleVinylPlayCurrent = async function () {
 
 async function startVinylTrackPlayback(track) {
     const nowEl = document.getElementById("vinyl-now-playing");
-    const lblEl = document.getElementById("vinyl-label-title");
     if (nowEl) nowEl.textContent = `載入唱盤中：${track.title || "游泉語音"}…`;
-    if (lblEl) lblEl.textContent = (track.title || "游泉").slice(0, 4);
     try {
         await VintageVinylEngine.playVoiceTrackByFileId(
             track.fileId,
