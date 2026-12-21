@@ -2779,7 +2779,11 @@ function renderAdminSavedList(filterQuery = "", clearedRoomKey = null) {
                     ? `<div style="font-size:11px; color:var(--muted);">尚未新增語音唱片。錄音或上傳後會存在你的 Google 雲端硬碟。</div>`
                     : roomCfg.voiceTracks.map(t => `
                                             <div class="room-voice-track-item">
-                                                <span class="room-voice-track-name">🎵 ${escapeHtml(t.title || "游泉語音")} ${t.durationSec ? `<small>(${formatDurationSec(t.durationSec)})</small>` : ""}</span>
+                                                <div class="room-voice-track-name-wrap">
+                                                    <span>🎵</span>
+                                                    <input id="room-voice-track-title-${escapeHtml(k)}-${escapeAttr(t.id || t.fileId)}" type="text" class="room-voice-track-title-input" value="${escapeAttr(t.title || "游泉的語音")}" placeholder="錄音標題" onchange="renameRoomVoiceTrack('${safeKeyJs}', '${escapeAttr(t.id || t.fileId)}', this)" />
+                                                    ${t.durationSec ? `<small class="room-voice-track-dur">(${formatDurationSec(t.durationSec)})</small>` : ""}
+                                                </div>
                                                 <div style="display:flex; gap:4px;">
                                                     <button type="button" class="btn-sm" style="font-size:11px; padding:2px 7px;" onclick="previewSavedVoiceTrack('${escapeAttr(t.fileId)}', this)">▶ 試聽</button>
                                                     <button type="button" class="btn-sm btn-sm-danger" style="font-size:11px; padding:2px 7px;" onclick="deleteRoomVoiceTrack('${safeKeyJs}', '${escapeAttr(t.id)}')">🗑</button>
@@ -3077,6 +3081,19 @@ function syncVisibleRoomInputsIntoData(allData, key) {
         }
         if (bouquetNoteEl) cfg.bouquetNote = bouquetNoteEl.value;
         if (bouquetWhispersEl) cfg.bouquetWhispers = bouquetWhispersEl.value;
+    }
+    const existingCfg = allData[key].find(item => item && item.type === "room_config");
+    if (existingCfg && Array.isArray(existingCfg.voiceTracks)) {
+        existingCfg.voiceTracks.forEach(t => {
+            if (!t) return;
+            const tid = t.id || t.fileId;
+            if (!tid) return;
+            const vTitleEl = document.getElementById(`room-voice-track-title-${key}-${tid}`);
+            if (vTitleEl) {
+                t.title = vTitleEl.value.trim() || "游泉的語音";
+                vTitleEl.defaultValue = t.title;
+            }
+        });
     }
 }
 
@@ -5795,6 +5812,23 @@ window.uploadPendingVoiceToRoom = async function (key) {
         renderPendingVoiceBar(key);
         alert(`❌ 語音上傳失敗：${err.message || "請稍後再試"}`);
     }
+};
+
+window.renameRoomVoiceTrack = function (key, trackId, inputEl) {
+    const allData = getMemoriesData();
+    if (!Array.isArray(allData[key])) return;
+    syncVisibleRoomInputsIntoData(allData, key);
+    const cfg = ensureRoomConfig(allData[key]);
+    const track = cfg.voiceTracks.find(t => t && (t.id === trackId || (!t.id && t.fileId === trackId)));
+    if (!track) return;
+    const newTitle = (inputEl ? inputEl.value.trim() : "") || "游泉的語音";
+    track.title = newTitle;
+    if (inputEl) {
+        inputEl.value = newTitle;
+        inputEl.defaultValue = newTitle;
+    }
+    saveMemoriesData(allData, true, false, true);
+    showToast(`✏️ 已更新錄音標題為「${newTitle}」並同步雲端`);
 };
 
 window.deleteRoomVoiceTrack = function (key, trackId) {

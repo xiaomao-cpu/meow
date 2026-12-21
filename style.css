@@ -2630,3 +2630,35 @@ body.secret-room-locked .secret-pan-screen {
     font-size: 12px;
     color: var(--ink);
 }
+
+.room-voice-track-name-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1 1 180px;
+    min-width: 0;
+}
+
+.room-voice-track-title-input {
+    flex: 1 1 auto;
+    min-width: 90px;
+    padding: 3px 7px;
+    font-size: 12px;
+    color: var(--ink);
+    background: #fcfaf5;
+    border: 1px solid rgba(182, 139, 74, 0.35);
+    border-radius: 4px;
+    outline: none;
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.room-voice-track-title-input:focus {
+    border-color: var(--gold);
+    background: #fff;
+}
+
+.room-voice-track-dur {
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+}
