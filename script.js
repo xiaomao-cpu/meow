@@ -1280,12 +1280,21 @@ function parseCustomWhisperLines(rawText, playerName = "畔") {
         .map(line => line.replace(/\{name\}|\{\{name\}\}/g, safeName));
 }
 
+const WISH_STAR_COLORS = [
+    { id: "gold", label: "暖金", bg: "#f4d38a", glow: "rgba(244, 211, 138, 0.72)" },
+    { id: "rose", label: "淡粉", bg: "#f3c1c8", glow: "rgba(243, 193, 200, 0.72)" },
+    { id: "cream", label: "奶油白", bg: "#fbf3df", glow: "rgba(251, 243, 223, 0.72)" },
+    { id: "lavender", label: "薰衣草", bg: "#d9c7f0", glow: "rgba(217, 199, 240, 0.72)" },
+    { id: "sky", label: "晴空藍", bg: "#bfdcf4", glow: "rgba(191, 220, 244, 0.72)" }
+];
+
 const ROOM_HOTSPOTS = [
-    { id: "photowall", label: "我們的回憶", icon: "🖼️", left: 50, top: 23 },
-    { id: "vinyl", label: "唱片機", icon: "🎵", left: 26, top: 48 },
-    { id: "bouquet", label: "游泉留下的花束", icon: "💐", left: 74, top: 48 },
-    { id: "letter", label: "來自游泉的信", icon: "✉️", left: 28, top: 73 },
-    { id: "bell", label: "想我的話搖一下這個鈴鐺吧。", icon: "🔔", left: 72, top: 73 }
+    { id: "photowall", label: "我們的回憶", icon: "🖼️", left: 28, top: 24 },
+    { id: "vinyl", label: "唱片機", icon: "🎵", left: 72, top: 24 },
+    { id: "bouquet", label: "游泉留下的花束", icon: "💐", left: 28, top: 50 },
+    { id: "letter", label: "來自游泉的信", icon: "✉️", left: 72, top: 50 },
+    { id: "bell", label: "想我的話搖一下這個鈴鐺吧。", icon: "🔔", left: 28, top: 76 },
+    { id: "wishjar", label: "許願星星罐", icon: "✨", left: 72, top: 76 }
 ];
 
 function getBouquetById(id) {
@@ -1317,6 +1326,10 @@ function getRoomConfig(roomCards) {
     const voiceTracks = Array.isArray(cfg.voiceTracks)
         ? cfg.voiceTracks.filter(t => t && t.fileId).map(t => ({ ...t }))
         : [];
+    const wishJarEnabled = cfg.wishJarEnabled !== false;
+    const wishStars = Array.isArray(cfg.wishStars)
+        ? cfg.wishStars.filter(s => s && s.text).map(s => ({ ...s }))
+        : [];
     return {
         layout,
         playerName,
@@ -1334,7 +1347,9 @@ function getRoomConfig(roomCards) {
         bouquetType,
         bouquetNote,
         bouquetWhispers,
-        voiceTracks
+        voiceTracks,
+        wishJarEnabled,
+        wishStars
     };
 }
 
@@ -1359,12 +1374,16 @@ function ensureRoomConfig(roomCards) {
             bouquetType: "",
             bouquetNote: "",
             bouquetWhispers: "",
-            voiceTracks: []
+            voiceTracks: [],
+            wishJarEnabled: true,
+            wishStars: []
         };
         roomCards.push(cfg);
     }
     if (!Array.isArray(cfg.skippedHolidayKeys)) cfg.skippedHolidayKeys = [];
     if (!Array.isArray(cfg.voiceTracks)) cfg.voiceTracks = [];
+    if (typeof cfg.wishJarEnabled !== "boolean") cfg.wishJarEnabled = cfg.wishJarEnabled !== false;
+    if (!Array.isArray(cfg.wishStars)) cfg.wishStars = [];
     if (cfg.bouquetType !== "" && !BOUQUET_CATALOG.some(b => b.id === cfg.bouquetType)) cfg.bouquetType = "";
     if (typeof cfg.bellEnabled !== "boolean") cfg.bellEnabled = cfg.bellEnabled !== false;
     if (typeof cfg.bellCount !== "number") cfg.bellCount = Number(cfg.bellCount || 0);
@@ -1388,6 +1407,7 @@ function getVisibleRoomHotspotIds(allData, roomKey, includeScheduled = false) {
     if (cfg.bouquetType) visible.push("bouquet");
     if (letters.length > 0) visible.push("letter");
     if (cfg.bellEnabled && bellLines.length > 0) visible.push("bell");
+    if (cfg.wishJarEnabled) visible.push("wishjar");
     return visible;
 }
 
@@ -1396,12 +1416,22 @@ function getBalancedHotspotCoords(count) {
     if (count === 2) return [{ left: 50, top: 36 }, { left: 50, top: 62 }];
     if (count === 3) return [{ left: 50, top: 30 }, { left: 28, top: 62 }, { left: 72, top: 62 }];
     if (count === 4) return [{ left: 28, top: 36 }, { left: 72, top: 36 }, { left: 28, top: 64 }, { left: 72, top: 64 }];
+    if (count === 5) {
+        return [
+            { left: 50, top: 23 },
+            { left: 26, top: 48 },
+            { left: 74, top: 48 },
+            { left: 28, top: 73 },
+            { left: 72, top: 73 }
+        ];
+    }
     return [
-        { left: 50, top: 23 },
-        { left: 26, top: 48 },
-        { left: 74, top: 48 },
-        { left: 28, top: 73 },
-        { left: 72, top: 73 }
+        { left: 28, top: 24 },
+        { left: 72, top: 24 },
+        { left: 28, top: 50 },
+        { left: 72, top: 50 },
+        { left: 28, top: 76 },
+        { left: 72, top: 76 }
     ];
 }
 
@@ -1688,6 +1718,12 @@ function mergeMemoriesDeep(base, incoming) {
                     voiceTracks: (incomingConfig && Array.isArray(incomingConfig.voiceTracks))
                         ? incomingConfig.voiceTracks
                         : (Array.isArray(localConfig?.voiceTracks) ? localConfig.voiceTracks : []),
+                    wishJarEnabled: (incomingConfig && incomingConfig.wishJarEnabled !== undefined)
+                        ? incomingConfig.wishJarEnabled !== false
+                        : (localConfig?.wishJarEnabled !== false),
+                    wishStars: (incomingConfig && Array.isArray(incomingConfig.wishStars))
+                        ? incomingConfig.wishStars
+                        : (Array.isArray(localConfig?.wishStars) ? localConfig.wishStars : []),
                     ...(mergedSkipped.length > 0 ? { skippedHolidayKeys: mergedSkipped } : {})
                 };
             }
@@ -2723,9 +2759,9 @@ function renderAdminSavedList(filterQuery = "", clearedRoomKey = null) {
                             </div>
                         </div>
 
-                        <!-- 小黑屋互動設定（思念鈴鐺／花束／復古錄音機） -->
+                        <!-- 小黑屋互動設定（思念鈴鐺／花束／復古錄音機／許願星星罐） -->
                         <div class="room-interactive-box">
-                            <div class="room-interactive-title">🏠 小黑屋互動設定（鈴鐺／花束／錄音唱片機）</div>
+                            <div class="room-interactive-title">🏠 小黑屋互動設定（鈴鐺／花束／錄音唱片機／許願星星罐）</div>
 
                             <div class="room-bell-stat-row">
                                 <span>🔔 思念鈴鐺：共搖了 <strong>${roomCfg.bellCount}</strong> 次${roomCfg.lastBellAt ? `（最近：${escapeHtml(formatTaipeiDateTimeParts(roomCfg.lastBellAt).label)}）` : ""}</span>
@@ -2790,6 +2826,39 @@ function renderAdminSavedList(filterQuery = "", clearedRoomKey = null) {
                                                 </div>
                                             </div>
                                         `).join("")}
+                                </div>
+                            </div>
+
+                            <div class="room-wishjar-admin-box">
+                                <div class="room-wishjar-admin-head">
+                                    <span>✨ 許願星星罐：共 <strong>${roomCfg.wishStars.length}</strong> 顆（已實現 <strong>${roomCfg.wishStars.filter(s => s && s.fulfilled).length}</strong> 顆）</span>
+                                    <label style="display:inline-flex; align-items:center; gap:4px; font-size:11px; cursor:pointer;">
+                                        <input id="room-wishjar-enabled-${escapeHtml(k)}" type="checkbox" ${roomCfg.wishJarEnabled ? "checked" : ""} onchange="updateRoomWishJarEnabled('${safeKeyJs}')" />
+                                        <span>顯示許願星星罐</span>
+                                    </label>
+                                </div>
+                                <div class="room-wish-admin-list" id="room-wish-list-${escapeHtml(k)}">
+                                    ${roomCfg.wishStars.length === 0
+                    ? `<div style="font-size:11px; color:var(--muted);">玩家還沒放進許願星星。</div>`
+                    : [...roomCfg.wishStars].sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0)).map(s => {
+                        const cObj = getWishStarColorObj(s.color);
+                        const dtLabel = s.createdAt ? formatTaipeiDateTimeParts(s.createdAt).label : "";
+                        const safeStarId = escapeAttr(s.id);
+                        return `
+                                            <div class="room-wish-admin-item ${s.fulfilled ? "is-fulfilled" : ""}">
+                                                <div class="room-wish-admin-top">
+                                                    <span class="room-wish-color-dot" style="background:${cObj.bg}; box-shadow:0 0 6px ${cObj.glow};"></span>
+                                                    <span class="room-wish-status-badge ${s.fulfilled ? "is-fulfilled" : ""}">${s.fulfilled ? "✨ 已實現" : "🌙 待實現"}</span>
+                                                    <span class="room-wish-admin-text">${escapeHtml(s.text)}</span>
+                                                    ${dtLabel ? `<small class="room-wish-admin-time">${escapeHtml(dtLabel)}</small>` : ""}
+                                                </div>
+                                                <div class="room-wish-admin-controls">
+                                                    <input id="room-wish-reply-${escapeHtml(k)}-${safeStarId}" type="text" class="room-wish-reply-input" value="${escapeAttr(s.reply || "")}" placeholder="寫一句實現後的回應給畔（選填）" onchange="updateRoomWishStarReply('${safeKeyJs}', '${safeStarId}', this)" />
+                                                    <button type="button" class="btn-sm ${s.fulfilled ? "" : "holiday-btn-primary"}" style="font-size:11px; padding:3px 8px; white-space:nowrap;" onclick="toggleRoomWishStarFulfilled('${safeKeyJs}', '${safeStarId}')">${s.fulfilled ? "↩ 取消已實現" : "✨ 標記已實現"}</button>
+                                                    <button type="button" class="btn-sm btn-sm-danger" style="font-size:11px; padding:3px 7px;" onclick="deleteRoomWishStar('${safeKeyJs}', '${safeStarId}')">🗑</button>
+                                                </div>
+                                            </div>`;
+                    }).join("")}
                                 </div>
                             </div>
                         </div>
@@ -3092,6 +3161,21 @@ function syncVisibleRoomInputsIntoData(allData, key) {
             if (vTitleEl) {
                 t.title = vTitleEl.value.trim() || "游泉的語音";
                 vTitleEl.defaultValue = t.title;
+            }
+        });
+    }
+    const wishJarEnabledEl = document.getElementById(`room-wishjar-enabled-${key}`);
+    if (wishJarEnabledEl) {
+        const cfg = ensureRoomConfig(allData[key]);
+        cfg.wishJarEnabled = Boolean(wishJarEnabledEl.checked);
+    }
+    if (existingCfg && Array.isArray(existingCfg.wishStars)) {
+        existingCfg.wishStars.forEach(s => {
+            if (!s || !s.id) return;
+            const replyEl = document.getElementById(`room-wish-reply-${key}-${s.id}`);
+            if (replyEl) {
+                s.reply = replyEl.value;
+                replyEl.defaultValue = s.reply;
             }
         });
     }
@@ -5106,6 +5190,53 @@ function ensureSecretRoomUI() {
             });
             document.body.appendChild(vModal);
         }
+
+        if (!document.getElementById("room-wishjar-modal")) {
+            const wModal = document.createElement("div");
+            wModal.id = "room-wishjar-modal";
+            wModal.className = "modal-overlay hidden";
+            wModal.style.zIndex = "9998";
+            wModal.innerHTML = `
+                <div class="room-modal-card wishjar-modal-card" onclick="event.stopPropagation()">
+                    <button type="button" class="lightbox-close-btn" onclick="closeSecretRoomModal('room-wishjar-modal')" aria-label="關閉">&times;</button>
+                    <h3 class="wishjar-title">✨ 許願星星罐</h3>
+                    <div id="wishjar-count-line" class="wishjar-count-line"></div>
+                    <div class="wishjar-vessel">
+                        <div class="wishjar-cork"></div>
+                        <div class="wishjar-neck"></div>
+                        <div class="wishjar-body">
+                            <div class="wishjar-glass-gloss"></div>
+                            <div id="wishjar-stars-stage" class="wishjar-stars-stage"></div>
+                        </div>
+                    </div>
+                    <div id="wishjar-detail-card" class="wishjar-detail-card hidden">
+                        <div class="wishjar-detail-head">
+                            <span id="wishjar-detail-status" class="wishjar-detail-status"></span>
+                            <small id="wishjar-detail-date" class="wishjar-detail-date"></small>
+                        </div>
+                        <div id="wishjar-detail-text" class="wishjar-detail-text"></div>
+                        <div id="wishjar-detail-reply" class="wishjar-detail-reply hidden"></div>
+                    </div>
+                    <div class="wishjar-composer">
+                        <div class="wishjar-color-row">
+                            <span class="wishjar-color-label">星星紙顏色：</span>
+                            <div id="wishjar-color-picker" class="wishjar-color-picker">
+                                ${WISH_STAR_COLORS.map(c => `<button type="button" class="wishjar-color-dot ${c.id === "gold" ? "is-active" : ""}" data-color="${c.id}" title="${c.label}" style="background:${c.bg}; --star-glow:${c.glow};" onclick="selectWishStarColor('${c.id}')"></button>`).join("")}
+                            </div>
+                        </div>
+                        <div class="wishjar-input-row">
+                            <textarea id="wishjar-input" class="wishjar-input" rows="2" maxlength="120" placeholder="寫下一個想和游泉一起實現的小心願…"></textarea>
+                        </div>
+                        <button type="button" class="wishjar-submit-btn" onclick="submitRoomWishStar()">✨ 折進罐子裡</button>
+                    </div>
+                    <div id="wishjar-list" class="wishjar-list"></div>
+                </div>
+            `;
+            wModal.addEventListener("click", (e) => {
+                if (e.target === wModal) closeSecretRoomModal("room-wishjar-modal");
+            });
+            document.body.appendChild(wModal);
+        }
     }
 }
 
@@ -5215,6 +5346,11 @@ window.handleSecretRoomHotspot = function (hotspotId) {
 
     if (hotspotId === "bell") {
         ringRoomBell(roomKey);
+        return;
+    }
+
+    if (hotspotId === "wishjar") {
+        openRoomWishJarModal(roomKey);
         return;
     }
 };
@@ -5842,4 +5978,267 @@ window.deleteRoomVoiceTrack = function (key, trackId) {
     const searchInput = document.getElementById("admin-search-input");
     renderAdminSavedList(searchInput ? searchInput.value.trim() : "", key);
     showToast("🗑️ 已移除該段語音唱片");
+};
+
+// ── 許願星星罐（玩家折星星許願・後台標記已實現並回覆）────────────
+let _wishJarSelectedColor = "gold";
+let _wishJarSelectedStarId = null;
+
+function getWishStarColorObj(colorId) {
+    return WISH_STAR_COLORS.find(c => c.id === colorId) || WISH_STAR_COLORS[0];
+}
+
+function hashWishStarId(str) {
+    const s = String(str || "");
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+    }
+    return Math.abs(h);
+}
+
+function playStarChimeSFX() {
+    try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        const notes = [880, 1174.66];
+        notes.forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + i * 0.11);
+            gain.gain.setValueAtTime(0.0001, now + i * 0.11);
+            gain.gain.exponentialRampToValueAtTime(0.09, now + i * 0.11 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.11 + 0.95);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.11);
+            osc.stop(now + i * 0.11 + 1.0);
+        });
+        setTimeout(() => { try { ctx.close(); } catch (_) {} }, 1300);
+    } catch (_) { /* ignore audio errors */ }
+}
+
+function resolveWishRoomKey(roomKey) {
+    const allData = getMemoriesData();
+    if (allData[roomKey]) return { allData, resolvedKey: roomKey };
+    const found = Object.keys(allData).find(k => k.toLowerCase() === String(roomKey || "").toLowerCase());
+    return { allData, resolvedKey: found || null };
+}
+
+function openRoomWishJarModal(roomKey) {
+    const { allData, resolvedKey } = resolveWishRoomKey(roomKey);
+    if (!resolvedKey) return;
+    const cfg = getRoomConfig(allData[resolvedKey] || []);
+    const stars = cfg.wishStars || [];
+    if (stars.length > 0) {
+        const fulfilledSorted = [...stars].filter(s => s.fulfilled).sort((a, b) => Number(b.fulfilledAt || b.createdAt || 0) - Number(a.fulfilledAt || a.createdAt || 0));
+        const newestSorted = [...stars].sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+        _wishJarSelectedStarId = (fulfilledSorted[0] || newestSorted[0]).id;
+    } else {
+        _wishJarSelectedStarId = null;
+    }
+    renderRoomWishJarModal(resolvedKey);
+    playPaperSFX();
+    const modal = document.getElementById("room-wishjar-modal");
+    if (modal) modal.classList.remove("hidden");
+}
+
+function renderRoomWishJarModal(roomKey, animateNewStarId = null) {
+    const { allData, resolvedKey } = resolveWishRoomKey(roomKey);
+    if (!resolvedKey) return;
+    const cfg = getRoomConfig(allData[resolvedKey] || []);
+    const stars = cfg.wishStars || [];
+    const fulfilledCount = stars.filter(s => s.fulfilled).length;
+
+    const countEl = document.getElementById("wishjar-count-line");
+    if (countEl) {
+        countEl.textContent = stars.length === 0
+            ? "罐子還是空空的，折下第一顆星星吧。"
+            : `共收藏 ${stars.length} 顆星星・已實現 ${fulfilledCount} 顆`;
+    }
+
+    const stageEl = document.getElementById("wishjar-stars-stage");
+    if (stageEl) {
+        if (stars.length === 0) {
+            stageEl.innerHTML = `<div class="wishjar-empty-in-jar">✧</div>`;
+        } else {
+            const cols = 6;
+            stageEl.innerHTML = stars.map((s, idx) => {
+                const cObj = getWishStarColorObj(s.color);
+                const h = hashWishStarId(s.id || `${idx}_${s.text}`);
+                const row = Math.floor(idx / cols);
+                const col = idx % cols;
+                const jitterX = ((h % 13) - 6) * 0.9;
+                const jitterY = (((h >> 4) % 9) - 4) * 0.9;
+                const leftPct = Math.max(9, Math.min(91, 13 + col * 14.5 + jitterX));
+                const bottomPct = Math.max(6, Math.min(82, 8 + row * 16.5 + jitterY));
+                const rot = ((h >> 8) % 36) - 18;
+                const delay = ((h % 20) / 10).toFixed(1);
+                const classes = ["wishjar-star-btn"];
+                if (s.fulfilled) classes.push("is-fulfilled");
+                if (s.id === _wishJarSelectedStarId) classes.push("is-selected");
+                if (animateNewStarId && s.id === animateNewStarId) classes.push("is-dropping");
+                return `<button type="button" class="${classes.join(" ")}" style="left:${leftPct.toFixed(1)}%; bottom:${bottomPct.toFixed(1)}%; color:${cObj.bg}; --star-glow:${cObj.glow}; --star-rot:${rot}deg; animation-delay:${delay}s;" title="${escapeAttr(s.text)}" onclick="selectRoomWishStar('${escapeAttr(s.id)}')">${s.fulfilled ? "✦" : "★"}</button>`;
+            }).join("");
+        }
+    }
+
+    const detailCard = document.getElementById("wishjar-detail-card");
+    const selected = stars.find(s => s.id === _wishJarSelectedStarId) || null;
+    if (detailCard) {
+        if (!selected) {
+            detailCard.classList.add("hidden");
+        } else {
+            detailCard.classList.remove("hidden");
+            const statusEl = document.getElementById("wishjar-detail-status");
+            const dateEl = document.getElementById("wishjar-detail-date");
+            const textEl = document.getElementById("wishjar-detail-text");
+            const replyEl = document.getElementById("wishjar-detail-reply");
+            if (statusEl) {
+                statusEl.textContent = selected.fulfilled ? "✨ 游泉已實現" : "🌙 靜靜收在罐子裡";
+                statusEl.classList.toggle("is-fulfilled", Boolean(selected.fulfilled));
+            }
+            if (dateEl) dateEl.textContent = selected.createdAt ? formatTaipeiDateTimeParts(selected.createdAt).label : "";
+            if (textEl) textEl.textContent = selected.text;
+            if (replyEl) {
+                const replyText = (selected.reply || "").trim();
+                if (replyText) {
+                    replyEl.textContent = `游泉：「${replyText}」`;
+                    replyEl.classList.remove("hidden");
+                } else {
+                    replyEl.textContent = "";
+                    replyEl.classList.add("hidden");
+                }
+            }
+        }
+    }
+
+    const listEl = document.getElementById("wishjar-list");
+    if (listEl) {
+        if (stars.length === 0) {
+            listEl.innerHTML = "";
+        } else {
+            const newest = [...stars].sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+            listEl.innerHTML = newest.map(s => {
+                const cObj = getWishStarColorObj(s.color);
+                const activeCls = s.id === _wishJarSelectedStarId ? " is-selected" : "";
+                const fulCls = s.fulfilled ? " is-fulfilled" : "";
+                return `<button type="button" class="wishjar-list-item${activeCls}${fulCls}" onclick="selectRoomWishStar('${escapeAttr(s.id)}')">
+                    <span class="wishjar-list-star" style="color:${cObj.bg};">${s.fulfilled ? "✦" : "★"}</span>
+                    <span class="wishjar-list-text">${escapeHtml(s.text)}</span>
+                    <span class="wishjar-list-badge">${s.fulfilled ? "已實現" : "待實現"}</span>
+                </button>`;
+            }).join("");
+        }
+    }
+}
+
+window.selectWishStarColor = function (colorId) {
+    _wishJarSelectedColor = WISH_STAR_COLORS.some(c => c.id === colorId) ? colorId : "gold";
+    const picker = document.getElementById("wishjar-color-picker");
+    if (picker) {
+        picker.querySelectorAll(".wishjar-color-dot").forEach(btn => {
+            btn.classList.toggle("is-active", btn.getAttribute("data-color") === _wishJarSelectedColor);
+        });
+    }
+};
+
+window.selectRoomWishStar = function (starId) {
+    _wishJarSelectedStarId = starId;
+    playPaperSFX();
+    if (activeSecretKey) renderRoomWishJarModal(activeSecretKey);
+};
+
+window.submitRoomWishStar = function () {
+    const roomKey = activeSecretKey;
+    if (!roomKey) return;
+    const inputEl = document.getElementById("wishjar-input");
+    const rawText = inputEl ? inputEl.value.trim() : "";
+    if (!rawText) {
+        alert("先寫下一個小心願，再折進星星罐裡吧。");
+        return;
+    }
+    const text = rawText.slice(0, 120);
+    const { allData, resolvedKey } = resolveWishRoomKey(roomKey);
+    if (!resolvedKey) return;
+    const cfg = ensureRoomConfig(allData[resolvedKey]);
+    if (cfg.wishStars.length >= 50) {
+        alert("這個星星罐已經裝滿 50 顆星星了！可以先請游泉整理一下再繼續許願喔。");
+        return;
+    }
+    const newStar = {
+        id: "star_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        text,
+        color: _wishJarSelectedColor || "gold",
+        createdAt: Date.now(),
+        fulfilled: false,
+        reply: "",
+        fulfilledAt: 0
+    };
+    cfg.wishStars.push(newStar);
+    saveMemoriesData(allData, true, false, true);
+    if (inputEl) inputEl.value = "";
+    _wishJarSelectedStarId = newStar.id;
+    playStarChimeSFX();
+    renderRoomWishJarModal(resolvedKey, newStar.id);
+    showToast("✨ 已折好一顆星星放進罐子裡");
+};
+
+window.updateRoomWishJarEnabled = function (key) {
+    const allData = getMemoriesData();
+    if (!Array.isArray(allData[key])) return;
+    syncVisibleRoomInputsIntoData(allData, key);
+    const cfg = ensureRoomConfig(allData[key]);
+    saveMemoriesData(allData, true, false, true);
+    showToast(cfg.wishJarEnabled ? `✨ 已在「${key}」顯示許願星星罐` : `已隱藏「${key}」的許願星星罐`);
+};
+
+window.toggleRoomWishStarFulfilled = function (key, starId) {
+    const allData = getMemoriesData();
+    if (!Array.isArray(allData[key])) return;
+    syncVisibleRoomInputsIntoData(allData, key);
+    const cfg = ensureRoomConfig(allData[key]);
+    const star = cfg.wishStars.find(s => s && s.id === starId);
+    if (!star) return;
+    const replyEl = document.getElementById(`room-wish-reply-${key}-${starId}`);
+    if (replyEl) {
+        star.reply = replyEl.value;
+        replyEl.defaultValue = star.reply;
+    }
+    star.fulfilled = !star.fulfilled;
+    star.fulfilledAt = star.fulfilled ? Date.now() : 0;
+    saveMemoriesData(allData, true, false, true);
+    const searchInput = document.getElementById("admin-search-input");
+    renderAdminSavedList(searchInput ? searchInput.value.trim() : "", key);
+    showToast(star.fulfilled ? "✨ 已標記這顆星星為「已實現」並同步雲端！" : "↩ 已將這顆星星改回「待實現」");
+};
+
+window.updateRoomWishStarReply = function (key, starId, inputEl) {
+    const allData = getMemoriesData();
+    if (!Array.isArray(allData[key])) return;
+    syncVisibleRoomInputsIntoData(allData, key);
+    const cfg = ensureRoomConfig(allData[key]);
+    const star = cfg.wishStars.find(s => s && s.id === starId);
+    if (!star) return;
+    star.reply = inputEl ? inputEl.value : "";
+    if (inputEl) inputEl.defaultValue = star.reply;
+    saveMemoriesData(allData, true, false, true);
+    showToast("💬 已儲存星星回應並同步雲端");
+};
+
+window.deleteRoomWishStar = function (key, starId) {
+    if (!confirm("確定從許願星星罐移除這顆星星嗎？")) return;
+    const allData = getMemoriesData();
+    if (!Array.isArray(allData[key])) return;
+    syncVisibleRoomInputsIntoData(allData, key);
+    const cfg = ensureRoomConfig(allData[key]);
+    cfg.wishStars = cfg.wishStars.filter(s => s && s.id !== starId);
+    saveMemoriesData(allData, true, false, true);
+    const searchInput = document.getElementById("admin-search-input");
+    renderAdminSavedList(searchInput ? searchInput.value.trim() : "", key);
+    showToast("🗑️ 已移除該顆許願星星");
 };
